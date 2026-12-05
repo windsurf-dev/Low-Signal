@@ -10,7 +10,8 @@ using static HudStyle;
 ///    angular style. While it is open the camera holds still and time slows, and moving the mouse points at a slot;
 ///    releasing Tab equips the highlighted ability. Locked slots are dimmed, show a padlock, and cannot be equipped.
 ///  - Right click uses the equipped ability, by calling the IRobotAbility component on the Player with the same Id
-///    (Flashlight for LIGHT, Scanner for SCANNER, SonarBlast for SONAR BLAST). It does nothing while the wheel is open or if the ability is locked.
+///    (Flashlight for LIGHT, Scanner for SCANNER, SonarBlast for SONAR BLAST, Camouflage for CAMO). It does nothing while the wheel is open or if the ability is locked.
+///    Areas can unlock a slot during play (Unlock; see AbilityUnlockOnArrival).
 /// Ability names come from AbilityNames, so the slots, hub and HUD badge always match.
 /// </summary>
 [DisallowMultipleComponent]
@@ -75,6 +76,7 @@ public class AbilityWheel : MonoBehaviour
     private Image[] slotGlows;
     private Image[] slotOutlines;
     private Image[] slotTrims;
+    private Image[] slotGlass;
     private Image[] slotIcons;
     private Text[] slotLabels;
     private float[] slotHighlight;
@@ -169,8 +171,36 @@ public class AbilityWheel : MonoBehaviour
         {
             abilities[i].unlocked = state.unlockedAbilities.Contains(abilities[i].ability);
             if (abilities[i].ability == state.selectedAbility && abilities[i].Usable) SelectedIndex = i;
+            RefreshSlotLook(i);
         }
         AbilitySelected?.Invoke(SelectedSlot);
+    }
+
+    /// <summary>Whether a slot holding this ability is unlocked.</summary>
+    public bool IsUnlocked(AbilityId id)
+    {
+        if (abilities == null) return false;
+        foreach (AbilitySlot slot in abilities)
+            if (slot.ability == id && slot.unlocked) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Unlocks every slot holding the ability, so it can be equipped. Returns true if any was locked, so a caller can
+    /// announce it only the first time. Saves record it like any unlocked ability.
+    /// </summary>
+    public bool Unlock(AbilityId id)
+    {
+        bool changed = false;
+        if (abilities == null || id == AbilityId.Empty) return false;
+        for (int i = 0; i < abilities.Length; i++)
+        {
+            if (abilities[i].ability != id || abilities[i].unlocked) continue;
+            abilities[i].unlocked = true;
+            changed = true;
+            RefreshSlotLook(i);
+        }
+        return changed;
     }
 
     public void CloseForPause()
@@ -320,6 +350,21 @@ public class AbilityWheel : MonoBehaviour
         }
     }
 
+    /// <summary>Shows a slot's icon (or padlock) and glass for whether it is currently unlocked.</summary>
+    private void RefreshSlotLook(int index)
+    {
+        if (slotIcons == null || index < 0 || index >= slotIcons.Length) return;
+        AbilitySlot ability = abilities[index];
+        Sprite icon = SlotIcon(ability);
+        slotIcons[index].sprite = icon;
+        slotIcons[index].enabled = icon != null;
+        slotGlass[index].color = ability.Usable ? Glass : WithAlpha(Glass, 0.5f);
+    }
+
+    // Unlocked slots show the ability's icon above its name; locked ones show a padlock instead.
+    private static Sprite SlotIcon(AbilitySlot ability) =>
+        ability.Usable ? AbilityIcons.For(ability.ability) : ability.ability == AbilityId.Empty ? null : AbilityIcons.Lock;
+
     private void SetStatus(string status, Color color)
     {
         if (hubStatus.text != status)
@@ -367,6 +412,7 @@ public class AbilityWheel : MonoBehaviour
         slotGlows = new Image[count];
         slotOutlines = new Image[count];
         slotTrims = new Image[count];
+        slotGlass = new Image[count];
         slotIcons = new Image[count];
         slotLabels = new Text[count];
         slotHighlight = new float[count];
@@ -378,14 +424,13 @@ public class AbilityWheel : MonoBehaviour
             slot.anchoredPosition = SlotDirection(i) * radius;
             slotRects[i] = slot;
             slotGlows[i] = AddImage(Stretch(CreateRect("Glow", slot), GlowSpread), slotGlow);
-            AddImage(Stretch(CreateRect("Glass", slot)), slotFill).color = ability.Usable ? Glass : WithAlpha(Glass, 0.5f);
+            slotGlass[i] = AddImage(Stretch(CreateRect("Glass", slot)), slotFill);
             slotOutlines[i] = AddImage(Stretch(CreateRect("Outline", slot)), slotLine);
             // The inner trim lights on the equipped slot.
             slotTrims[i] = AddImage(Stretch(CreateRect("Trim", slot), -SlotSize * 0.1f), slotTrim);
-            // Unlocked slots show the ability's icon above its name; locked ones show a padlock instead.
-            Sprite icon = ability.Usable ? AbilityIcons.For(ability.ability) : ability.ability == AbilityId.Empty ? null : AbilityIcons.Lock;
+            Sprite icon = SlotIcon(ability);
             slotIcons[i] = AddImage(Centred(CreateRect("Icon", slot), 0f, 9f, 24f, 24f), icon);
-            slotIcons[i].enabled = icon != null;
+            RefreshSlotLook(i);
             slotLabels[i] = AddText(Centred(CreateRect("Label", slot), 0f, icon != null ? -13f : 0f, SlotSize, 14f), headingFont, 9, ability.Label, Dim, TextAnchor.MiddleCenter);
         }
     }

@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 1476088229448594357}
   - component: {fileID: 5355298327605685661}
   - component: {fileID: 7446085066355617582}
+  - component: {fileID: 3300671325800713450}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -190,6 +191,9 @@ MonoBehaviour:
   usePulseSeconds: 0.4
   pressedTint: {r: 0.6, g: 0.95, b: 1, a: 1}
   pressSeconds: 0.08
+  showCrosshair: 1
+  crosshairSize: 4
+  crosshairColor: {r: 0.9, g: 0.98, b: 1, a: 0.9}
   referenceResolution: {x: 1280, y: 720}
   screenMargin: 32
   fullOpacity: 0.6
@@ -315,8 +319,32 @@ MonoBehaviour:
   pulseColor: {r: 0.3, g: 0.92, b: 1, a: 1}
   rimSharpness: 3
   pulseMaterial: {fileID: 2100000, guid: 3700ff0cc8844507932ebf5968c1961e, type: 2}
+  contactRange: 70
+  contactSpeed: 60
   pingClip: {fileID: 0}
   pingVolume: 0.8
+--- !u!114 &3300671325800713450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1985234300846547393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2da728cc47edca4099719d7551880c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Camouflage
+  fullDrainSeconds: 25
+  energySource: {fileID: 0}
+  cloakMaterial: {fileID: 2100000, guid: e91d1eb62c8d8e44a938ce04c6a25a07, type: 2}
+  cloakedOpacity: 0.16
+  cloakTint: {r: 0.6, g: 0.9, b: 0.95, a: 1}
+  fadeSeconds: 0.4
+  shimmer: 0.45
+  vignette: 0.32
+  vignetteColor: {r: 0.04, g: 0.32, b: 0.38, a: 1}
+  chromaticAberration: 0.35
 --- !u!1 &2224989638762674028
 GameObject:
   m_ObjectHideFlags: 0
