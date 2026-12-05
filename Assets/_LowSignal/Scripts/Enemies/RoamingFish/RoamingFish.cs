@@ -1,0 +1,643 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using static HudStyle;
+
+/// <summary>
+/// A hostile fish that patrols an area and hunts the robot by sight. There is no combat: the robot hides from it or
+/// out-swims it. The behaviour, in order of what it does:
+///  - Patrol: swims its route (the children of `route`, looped or back and forth), keeping clear of buildings, the
+///    seabed and other fish by looking ahead and steering round whatever is in the way.
+///  - Senses: it sees the robot within its sight range and field of view, with a clear line between them; much
+///    further while the robot's LIGHT is on, and all round when close. Seeing builds its awareness: quickly when near
+///    or when the robot moves fast, slowly when far or when the robot keeps still; out of sight, awareness fades. It
+///    also hears every SONAR BLAST ping within its hearing range. CAMO hides the robot completely, except that bumping
+///    into the fish gives it away at once.
+///  - Investigate: at the suspicion level, or on hearing a ping, it swims to where it noticed something and looks
+///    around. Its eyes glow amber.
+///  - Chase: once aware, it chases the robot with red eyes, and lunges when close. A bite takes a chunk of energy and
+///    knocks the robot away (an empty battery means SIGNAL LOST, through PowerFailure); then it swims past, turns and
+///    comes again. Losing sight of the robot for a few seconds sends it to search where it was last seen, and a robot
+///    that leaves its territory (too far from its route) is let go.
+///  - Search, then Return: it circles the last sighting for a while, then swims back to the nearest route point.
+/// The swimming look (tail swing and eye glow) is FishSwimMotion's; FishThreatHUD shows the robot when it is noticed
+/// or hunted. Fish are not saved: they start their routes again on load.
+/// </summary>
+[DisallowMultipleComponent]
+public class RoamingFish : MonoBehaviour
+{
+    public enum Mood { Patrol, Investigate, Chase, Lunge, Recover, Search, Return }
+
+    /// <summary>Every enabled fish, in any loaded scene.</summary>
+    public static readonly List<RoamingFish> All = new List<RoamingFish>();
+    /// <summary>Raised when any fish bites the robot, with the energy the bite took.</summary>
+    public static event Action<RoamingFish, float> Bit;
+    private static float lastAnyBite = -100f;
+
+    [Header("Route")]
+    [Tooltip("The patrol route: this object's children are its points, visited in order.")]
+    public Transform route;
+    [Tooltip("Loop from the last point back to the first; otherwise swim back and forth along the route.")]
+    public bool loop;
+    [Tooltip("The route point it starts toward.")]
+    [Min(0)] public int startPoint;
+
+    [Header("Swimming")]
+    [SerializeField, Min(0.1f)] private float patrolSpeed = 3.5f;
+    [SerializeField, Min(0.1f)] private float investigateSpeed = 5f;
+    [Tooltip("The robot hovers at 4.5 and swims at up to 12, so it can only out-swim a chase with its jets.")]
+    [SerializeField, Min(0.1f)] private float chaseSpeed = 8.5f;
+    [SerializeField, Min(0.1f)] private float lungeSpeed = 15f;
+    [Tooltip("Metres per second gained or lost each second.")]
+    [SerializeField, Min(0.1f)] private float acceleration = 6f;
+    [Tooltip("Degrees per second it can turn while patrolling, and while hunting.")]
+    [SerializeField, Min(1f)] private float patrolTurnRate = 60f;
+    [SerializeField, Min(1f)] private float chaseTurnRate = 140f;
+    [Tooltip("Length of the fish, nose to tail, in metres; match the model.")]
+    [SerializeField, Min(0.5f)] private float bodyLength = 5.5f;
+    [Tooltip("Thickness of the fish's body for collisions, in metres.")]
+    [SerializeField, Min(0.1f)] private float bodyRadius = 0.6f;
+    [Tooltip("How far it stays above the seabed and roofs while patrolling, and while hunting.")]
+    [SerializeField, Min(0f)] private float clearance = 2.5f;
+    [SerializeField, Min(0f)] private float huntingClearance = 0.9f;
+    [Tooltip("How far it keeps from other fish.")]
+    [SerializeField, Min(0f)] private float separation = 8f;
+    [Tooltip("The highest it swims: the UnderwaterCity's swim limit is at 151 m.")]
+    [SerializeField] private float ceiling = 147f;
+
+    [Header("Senses")]
+    [SerializeField, Min(1f)] private float sightRange = 26f;
+    [Tooltip("How far it sees the robot while the robot's LIGHT is on.")]
+    [SerializeField, Min(1f)] private float lightSightRange = 42f;
+    [Tooltip("Width of its view ahead, in degrees. Within close range it senses the robot all round.")]
+    [SerializeField, Range(10f, 360f)] private float fieldOfView = 140f;
+    [SerializeField, Min(0f)] private float closeRange = 6f;
+    [Tooltip("Within this distance of its body it notices the robot at once, even camouflaged: a bump.")]
+    [SerializeField, Min(0f)] private float contactRange = 2.2f;
+    [Tooltip("How far away it hears a SONAR BLAST ping. Zero makes it deaf.")]
+    [SerializeField, Min(0f)] private float hearingRange = 35f;
+    [Tooltip("Awareness (0 to 1) at which it comes to look. At 1 it chases.")]
+    [SerializeField, Range(0.05f, 0.95f)] private float suspicion = 0.35f;
+    [Tooltip("Seconds of watching to go from unaware to chasing, at close range and at the edge of its sight.")]
+    [SerializeField, Min(0.05f)] private float closeNoticeSeconds = 0.5f;
+    [SerializeField, Min(0.05f)] private float farNoticeSeconds = 2.5f;
+    [SerializeField, Min(0f)] private float forgetPerSecond = 0.2f;
+    [Tooltip("Seconds out of sight before a chase becomes a search.")]
+    [SerializeField, Min(0.1f)] private float loseSightSeconds = 3f;
+    [Tooltip("Seconds it looks around where it noticed something, and searches where it lost the robot.")]
+    [SerializeField, Min(0f)] private float investigateSeconds = 4f;
+    [SerializeField, Min(0f)] private float searchSeconds = 7f;
+    [Tooltip("It gives up on a robot this far from its route.")]
+    [SerializeField, Min(5f)] private float leashDistance = 70f;
+
+    [Header("Attack")]
+    [Tooltip("How close it must be to lunge, from its head.")]
+    [SerializeField, Min(0.5f)] private float lungeRange = 7f;
+    [SerializeField, Min(0.1f)] private float lungeSeconds = 0.8f;
+    [Tooltip("How close its head must get to the robot's centre to bite.")]
+    [SerializeField, Min(0.1f)] private float biteRadius = 1.8f;
+    [Tooltip("Energy a bite takes, out of PlayerEnergy's maximum (100 by default).")]
+    [SerializeField, Min(0f)] private float biteEnergy = 30f;
+    [Tooltip("Speed the robot is knocked away at, in metres per second.")]
+    [SerializeField, Min(0f)] private float knockback = 11f;
+    [Tooltip("Seconds it swims on past after a bite or a missed lunge before turning to come again.")]
+    [SerializeField, Min(0f)] private float recoverSeconds = 2.2f;
+    [Tooltip("Seconds between this fish's bites; any two bites by different fish are at least 1.5 s apart.")]
+    [SerializeField, Min(0f)] private float biteCooldown = 3f;
+
+    private const float Skin = 0.05f;
+    private const float AnyBiteGap = 1.5f;
+
+    private Transform[] points = new Transform[0];
+    private int pointIndex;
+    private int step = 1;
+    private Vector3 home;
+    private Vector3 heading;
+    private float speed;
+    private float bank, bankVelocity;
+    private Vector3 goal;
+    private Vector3 lastKnown;
+    private float lastSeenTime = -100f;
+    private bool seeing;
+    private float stateTime;
+    private float arrivedAt = -1f;
+    private float senseClock;
+    private float lastBite = -100f;
+    private Vector3 avoidDirection;
+    private float avoidUntil;
+    private FishSwimMotion motion;
+
+    private UnderwaterSwimController player;
+    private Rigidbody playerBody;
+    private Collider playerCollider;
+    private PlayerEnergy playerEnergy;
+    private Camouflage camouflage;
+    private Flashlight flashlight;
+    private PowerFailure power;
+
+    public Mood State { get; private set; }
+    /// <summary>0 unaware of the robot, to 1, chasing it.</summary>
+    public float Awareness { get; private set; }
+    /// <summary>True while it is after the robot: chasing, lunging or swimming past after a bite.</summary>
+    public bool IsHunting => State == Mood.Chase || State == Mood.Lunge || State == Mood.Recover;
+    /// <summary>True while it is looking into something: what it glimpsed, a ping it heard, or where it lost the robot.</summary>
+    public bool IsSuspicious => State == Mood.Investigate || State == Mood.Search;
+    /// <summary>Whether it could see the robot at its last look.</summary>
+    public bool SeesRobot => seeing;
+    public float SuspicionLevel => suspicion;
+    public float HearingRange => hearingRange;
+    public Vector3 Head => transform.position + transform.forward * (bodyLength * 0.45f);
+    public Vector3 Velocity => heading * speed;
+    public int Bites { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        All.Clear();
+        Bit = null;
+        lastAnyBite = -100f;
+    }
+
+    private void Awake()
+    {
+        motion = GetComponent<FishSwimMotion>();
+        home = transform.position;
+        heading = transform.forward;
+        if (route != null)
+        {
+            points = new Transform[route.childCount];
+            for (int i = 0; i < points.Length; i++) points[i] = route.GetChild(i);
+        }
+        pointIndex = points.Length > 0 ? Mathf.Clamp(startPoint, 0, points.Length - 1) : 0;
+        // Each fish looks at its own moments, so they don't all think on the same frame.
+        senseClock = UnityEngine.Random.value * 0.1f;
+        speed = patrolSpeed;
+    }
+
+    private void OnEnable()
+    {
+        All.Add(this);
+        SonarBlast.Pinged += OnPing;
+    }
+
+    private void OnDisable()
+    {
+        All.Remove(this);
+        SonarBlast.Pinged -= OnPing;
+    }
+
+    private void Update()
+    {
+        float dt = Time.deltaTime;
+        if (dt <= 0f) return;
+        FishThreatHUD.Ensure();
+        FindPlayer();
+        stateTime += dt;
+        senseClock += dt;
+        if (senseClock >= 0.1f)
+        {
+            Sense(senseClock);
+            senseClock = 0f;
+        }
+        Think();
+        Swim(dt);
+        if (motion != null) motion.Drive(Mathf.Clamp01(speed / chaseSpeed), EyeColour(out float glow), glow);
+    }
+
+    // ---------- Senses ----------
+
+    private void FindPlayer()
+    {
+        if (player != null) return;
+        player = FindFirstObjectByType<UnderwaterSwimController>();
+        if (player == null) return;
+        playerBody = player.GetComponent<Rigidbody>();
+        playerCollider = player.GetComponent<Collider>();
+        playerEnergy = player.GetComponent<PlayerEnergy>();
+        camouflage = player.GetComponent<Camouflage>();
+        flashlight = player.GetComponent<Flashlight>();
+        power = player.GetComponent<PowerFailure>();
+    }
+
+    /// <summary>The robot can be hunted: present, under control and powered, with no cutscene playing.</summary>
+    private bool PlayerAvailable => player != null && player.isActiveAndEnabled && (power == null || !power.IsDead)
+        && !ShallowsCrashIntro.IsPlaying && !GuardianIntroCutscene.IsPlaying;
+
+    private Vector3 PlayerCentre => playerCollider != null ? playerCollider.bounds.center : player.transform.position;
+    private float SightRange => flashlight != null && flashlight.IsOn ? lightSightRange : sightRange;
+
+    private void Sense(float dt)
+    {
+        seeing = Look(out float distance, out bool bumped);
+        if (bumped)
+            Awareness = 1f;
+        else if (seeing)
+        {
+            float notice = Mathf.Lerp(closeNoticeSeconds, farNoticeSeconds, Mathf.InverseLerp(closeRange, SightRange, distance));
+            Awareness += dt / notice * MotionFactor();
+        }
+        else if (!IsHunting)
+            Awareness -= forgetPerSecond * dt;
+        Awareness = Mathf.Clamp01(Awareness);
+        if (seeing)
+        {
+            lastKnown = PlayerCentre;
+            lastSeenTime = Time.time;
+        }
+    }
+
+    /// <summary>Whether it can see the robot now, how far away, and whether the robot has bumped into it.</summary>
+    private bool Look(out float distance, out bool bumped)
+    {
+        distance = float.PositiveInfinity;
+        bumped = false;
+        if (!PlayerAvailable) return false;
+        Vector3 target = PlayerCentre, eye = Head;
+        distance = Vector3.Distance(eye, target);
+        if (DistanceToBody(target) <= contactRange)
+        {
+            bumped = true;
+            return true;
+        }
+        if (camouflage != null && camouflage.IsHidden) return false;
+        if (distance > SightRange) return false;
+        if (distance > closeRange && Vector3.Angle(transform.forward, target - eye) > fieldOfView * 0.5f) return false;
+        return ClearLine(eye, target);
+    }
+
+    // A robot keeping still is hard to notice; one jetting about is easy.
+    private float MotionFactor()
+    {
+        float moving = playerBody != null ? playerBody.linearVelocity.magnitude : 0f;
+        return moving < 0.6f ? 0.5f : moving > 8f ? 1.5f : 1f;
+    }
+
+    private float DistanceToBody(Vector3 point)
+    {
+        Vector3 half = transform.forward * (bodyLength * 0.5f);
+        Vector3 a = transform.position - half, b = transform.position + half;
+        Vector3 ab = b - a;
+        float t = Mathf.Clamp01(Vector3.Dot(point - a, ab) / ab.sqrMagnitude);
+        return Vector3.Distance(point, a + ab * t);
+    }
+
+    private bool ClearLine(Vector3 from, Vector3 to)
+    {
+        Vector3 between = to - from;
+        foreach (RaycastHit hit in Physics.RaycastAll(from, between, between.magnitude, ~0, QueryTriggerInteraction.Ignore))
+            if (!IsPlayer(hit.collider)) return false;
+        return true;
+    }
+
+    private static bool IsPlayer(Collider collider) => collider.GetComponentInParent<UnderwaterSwimController>() != null;
+
+    private void OnPing(SonarPing ping)
+    {
+        if (ping.Reaches(transform.position)) StartCoroutine(ShowOnSonar(ping.DelayTo(transform.position)));
+        if (IsHunting || hearingRange <= 0f || Vector3.Distance(ping.Origin, transform.position) > hearingRange) return;
+        Awareness = Mathf.Max(Awareness, Mathf.Min(0.95f, suspicion + 0.15f));
+        Enter(Mood.Investigate);
+        goal = ping.Origin;
+    }
+
+    // The ping comes back off the fish too, so the robot sees where they are for a moment.
+    private IEnumerator ShowOnSonar(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        WorldMarkerLayer.Mark(transform, Vector3.up * 1.2f, Red, 4f, "FISH");
+    }
+
+    // ---------- Decisions ----------
+
+    private void Think()
+    {
+        if (!PlayerAvailable && (IsHunting || State == Mood.Investigate))
+        {
+            GiveUp();
+            return;
+        }
+        switch (State)
+        {
+            case Mood.Patrol:
+            case Mood.Return:
+            case Mood.Search:
+            case Mood.Investigate:
+                if (Awareness >= 1f)
+                    Enter(Mood.Chase);
+                else if (seeing && Awareness >= suspicion)
+                {
+                    if (State != Mood.Investigate) Enter(Mood.Investigate);
+                    goal = lastKnown;
+                }
+                else if (State == Mood.Investigate && arrivedAt >= 0f && Time.time - arrivedAt > investigateSeconds)
+                    Enter(Mood.Return);
+                else if (State == Mood.Search && stateTime > searchSeconds)
+                {
+                    Awareness = Mathf.Min(Awareness, suspicion * 0.5f);
+                    Enter(Mood.Return);
+                }
+                break;
+            case Mood.Chase:
+                if (Time.time - lastSeenTime > loseSightSeconds)
+                    Enter(Mood.Search);
+                else if (DistanceFromRoute(PlayerCentre) > leashDistance)
+                    GiveUp();
+                else if (seeing && BiteReady && Vector3.Distance(Head, PlayerCentre) <= lungeRange)
+                    Enter(Mood.Lunge);
+                break;
+            case Mood.Lunge:
+                if (Vector3.Distance(Head, PlayerCentre) <= biteRadius)
+                    Bite();
+                else if (stateTime > lungeSeconds)
+                    Enter(Mood.Recover);
+                break;
+            case Mood.Recover:
+                if (stateTime > recoverSeconds)
+                    Enter(Time.time - lastSeenTime <= loseSightSeconds ? Mood.Chase : Mood.Search);
+                break;
+        }
+    }
+
+    private bool BiteReady => Time.time - lastBite > biteCooldown && Time.time - lastAnyBite > AnyBiteGap;
+
+    private void Enter(Mood next)
+    {
+        State = next;
+        stateTime = 0f;
+        arrivedAt = -1f;
+        switch (next)
+        {
+            case Mood.Search:
+                goal = lastKnown;
+                break;
+            case Mood.Recover:
+                // Swim on past and up, then turn back.
+                goal = transform.position + heading * 14f + Vector3.up * 4f;
+                break;
+            case Mood.Return:
+                pointIndex = NearestPoint();
+                break;
+            case Mood.Chase:
+                Awareness = 1f;
+                break;
+        }
+    }
+
+    private void GiveUp()
+    {
+        Awareness = Mathf.Min(Awareness, 0.2f);
+        Enter(Mood.Return);
+    }
+
+    private void Bite()
+    {
+        lastBite = lastAnyBite = Time.time;
+        float before = playerEnergy != null ? playerEnergy.CurrentEnergy : 0f;
+        if (playerEnergy != null) playerEnergy.Consume(biteEnergy);
+        float taken = playerEnergy != null ? before - playerEnergy.CurrentEnergy : 0f;
+        if (playerBody != null)
+        {
+            Vector3 away = PlayerCentre - Head;
+            away = away.sqrMagnitude < 0.01f ? heading : away.normalized;
+            playerBody.linearVelocity = (away + Vector3.up * 0.35f).normalized * knockback;
+        }
+        Bites++;
+        Bit?.Invoke(this, taken);
+        FishThreatHUD.Hit(taken);
+        Enter(Mood.Recover);
+    }
+
+    // ---------- Swimming ----------
+
+    private void Swim(float dt)
+    {
+        bool hunting = IsHunting;
+        Vector3 target = Goal(out float wantSpeed);
+        Vector3 desired = target - transform.position;
+        desired = desired.sqrMagnitude < 0.01f ? heading : desired.normalized;
+
+        // Keep apart from other fish.
+        foreach (RoamingFish other in All)
+        {
+            if (other == this) continue;
+            Vector3 apart = transform.position - other.transform.position;
+            float distance = apart.magnitude;
+            if (distance > 0.01f && distance < separation) desired += apart / distance * (1f - distance / separation) * 1.5f;
+        }
+        // Stay off the seabed and roofs, and under the swim limit.
+        float floor = hunting ? huntingClearance : clearance;
+        if (floor > 0f && Physics.Raycast(transform.position, Vector3.down, out RaycastHit below, floor + bodyRadius, ~0, QueryTriggerInteraction.Ignore)
+            && !IsPlayer(below.collider))
+            desired += Vector3.up * (2f * (1f - below.distance / (floor + bodyRadius)));
+        if (transform.position.y > ceiling) desired += Vector3.down;
+        desired = Avoid(desired.normalized, wantSpeed);
+
+        float turnRate = State == Mood.Lunge ? chaseTurnRate * 1.6f : hunting ? chaseTurnRate : patrolTurnRate;
+        Vector3 previous = heading;
+        heading = Vector3.RotateTowards(heading, desired, turnRate * Mathf.Deg2Rad * dt, 0f);
+        // Fish don't swim straight up or down.
+        if (Mathf.Abs(heading.y) > 0.8f)
+        {
+            Vector3 flat = new Vector3(heading.x, 0f, heading.z);
+            flat = flat.sqrMagnitude < 0.0001f ? transform.forward : flat.normalized;
+            heading = (flat * 0.6f + Vector3.up * Mathf.Sign(heading.y) * 0.8f).normalized;
+        }
+        speed = Mathf.MoveTowards(speed, wantSpeed, (State == Mood.Lunge ? acceleration * 5f : acceleration) * dt);
+        Move(heading * (speed * dt));
+
+        // Bank into turns, like a fish leaning round a bend.
+        float yawRate = Vector3.SignedAngle(Flat(previous), Flat(heading), Vector3.up) / dt;
+        bank = Mathf.SmoothDamp(bank, Mathf.Clamp(-yawRate * 0.3f, -30f, 30f), ref bankVelocity, 0.3f);
+        transform.rotation = Quaternion.LookRotation(heading, Vector3.up) * Quaternion.Euler(0f, 0f, bank);
+    }
+
+    private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+    /// <summary>Where it is heading now, and how fast it wants to go.</summary>
+    private Vector3 Goal(out float wantSpeed)
+    {
+        Vector3 position = transform.position;
+        switch (State)
+        {
+            case Mood.Chase:
+                wantSpeed = chaseSpeed;
+                // Aim a little ahead of a moving robot.
+                return seeing ? PlayerCentre + PlayerVelocity * 0.4f : lastKnown;
+            case Mood.Lunge:
+                wantSpeed = lungeSpeed;
+                return PlayerCentre + PlayerVelocity * 0.15f;
+            case Mood.Recover:
+                wantSpeed = patrolSpeed * 1.3f;
+                return goal;
+            case Mood.Investigate:
+            case Mood.Search:
+                bool arrived = Vector3.Distance(position, goal) < 4f;
+                if (arrived && arrivedAt < 0f) arrivedAt = Time.time;
+                if (arrived)
+                {
+                    // Look around: wander near the spot.
+                    Vector2 around = UnityEngine.Random.insideUnitCircle * 9f;
+                    goal = (State == Mood.Search ? lastKnown : goal) + new Vector3(around.x, UnityEngine.Random.Range(-1f, 2f), around.y);
+                }
+                wantSpeed = arrivedAt >= 0f ? patrolSpeed : investigateSpeed;
+                return goal;
+            case Mood.Return:
+            default:
+                wantSpeed = patrolSpeed;
+                return PatrolPoint();
+        }
+    }
+
+    private Vector3 PlayerVelocity => playerBody != null ? playerBody.linearVelocity : Vector3.zero;
+
+    private Vector3 PatrolPoint()
+    {
+        if (points.Length == 0)
+        {
+            // Without a route it drifts round where it started.
+            if (Vector3.Distance(transform.position, goal) < 4f || goal == Vector3.zero)
+            {
+                Vector2 around = UnityEngine.Random.insideUnitCircle * 20f;
+                goal = home + new Vector3(around.x, UnityEngine.Random.Range(-3f, 3f), around.y);
+            }
+            return goal;
+        }
+        Vector3 point = points[pointIndex] != null ? points[pointIndex].position : transform.position;
+        if (Vector3.Distance(transform.position, point) > 4f) return point;
+        if (State == Mood.Return) State = Mood.Patrol;
+        if (points.Length > 1)
+        {
+            if (loop)
+                pointIndex = (pointIndex + 1) % points.Length;
+            else
+            {
+                if (pointIndex + step < 0 || pointIndex + step >= points.Length) step = -step;
+                pointIndex += step;
+            }
+        }
+        return points[pointIndex] != null ? points[pointIndex].position : point;
+    }
+
+    private int NearestPoint()
+    {
+        int best = 0;
+        float bestDistance = float.PositiveInfinity;
+        for (int i = 0; i < points.Length; i++)
+        {
+            if (points[i] == null) continue;
+            float distance = Vector3.Distance(transform.position, points[i].position);
+            if (distance < bestDistance) { best = i; bestDistance = distance; }
+        }
+        return best;
+    }
+
+    /// <summary>How far a point is from the patrol route, or from where the fish started without one.</summary>
+    public float DistanceFromRoute(Vector3 point)
+    {
+        if (points.Length == 0) return Vector3.Distance(point, home);
+        if (points.Length == 1) return Vector3.Distance(point, points[0].position);
+        float best = float.PositiveInfinity;
+        int segments = loop ? points.Length : points.Length - 1;
+        for (int i = 0; i < segments; i++)
+        {
+            Vector3 a = points[i].position, b = points[(i + 1) % points.Length].position, ab = b - a;
+            float t = Mathf.Clamp01(Vector3.Dot(point - a, ab) / Mathf.Max(ab.sqrMagnitude, 0.0001f));
+            best = Mathf.Min(best, Vector3.Distance(point, a + ab * t));
+        }
+        return best;
+    }
+
+    /// <summary>Steers round whatever is ahead: the clear direction nearest the one it wants.</summary>
+    private Vector3 Avoid(Vector3 desired, float wantSpeed)
+    {
+        float lookAhead = bodyLength * 0.5f + 2f + wantSpeed;
+        if (Time.time < avoidUntil && Clear(avoidDirection, lookAhead))
+            return Vector3.Slerp(avoidDirection, desired, 0.15f).normalized;
+        if (Clear(desired, lookAhead)) return desired;
+        Vector3 side = Vector3.Cross(Vector3.up, desired);
+        if (side.sqrMagnitude < 0.0001f) side = transform.right;
+        side.Normalize();
+        Vector3 best = -heading;
+        float bestScore = float.NegativeInfinity;
+        foreach (float pitch in new[] { 0f, 35f, -30f })
+        foreach (float yaw in new[] { 30f, -30f, 60f, -60f, 95f, -95f, 140f, -140f })
+        {
+            Vector3 direction = Quaternion.AngleAxis(yaw, Vector3.up) * (Quaternion.AngleAxis(-pitch, side) * desired);
+            if (!Clear(direction, lookAhead)) continue;
+            // The nearest to where it wants to go, keeping to the same side it last chose.
+            float score = Vector3.Dot(direction, desired) + (avoidUntil > 0f ? 0.2f * Vector3.Dot(direction, avoidDirection) : 0f);
+            if (score > bestScore) { best = direction; bestScore = score; }
+        }
+        avoidDirection = best.normalized;
+        avoidUntil = Time.time + 0.5f;
+        return avoidDirection;
+    }
+
+    private bool Clear(Vector3 direction, float distance)
+    {
+        foreach (RaycastHit hit in Physics.SphereCastAll(transform.position, bodyRadius * 1.3f, direction, distance, ~0, QueryTriggerInteraction.Ignore))
+            // Hits overlapping at the start (zero distance) don't say which way is blocked; Move stops the fish at walls.
+            if (hit.distance > 0f && !IsPlayer(hit.collider)) return false;
+        return true;
+    }
+
+    // Moves by the step, stopping at and sliding along anything solid (the robot excepted: it bites that).
+    private void Move(Vector3 stepBy)
+    {
+        float distance = stepBy.magnitude;
+        if (distance < 0.00001f) return;
+        Vector3 direction = stepBy / distance;
+        Vector3 half = transform.forward * (bodyLength * 0.35f);
+        Vector3 position = transform.position;
+        if (Sweep(position, half, direction, distance + Skin, out RaycastHit hit))
+        {
+            float allowed = Mathf.Max(0f, hit.distance - Skin);
+            position += direction * allowed;
+            Vector3 slide = Vector3.ProjectOnPlane(direction * (distance - allowed), hit.normal);
+            if (slide.sqrMagnitude > 0.000001f && !Sweep(position, half, slide.normalized, slide.magnitude + Skin, out _))
+                position += slide;
+            Vector3 along = Vector3.ProjectOnPlane(heading, hit.normal);
+            if (along.sqrMagnitude > 0.01f) heading = along.normalized;
+        }
+        else
+            position += stepBy;
+        transform.position = position;
+    }
+
+    private bool Sweep(Vector3 position, Vector3 half, Vector3 direction, float distance, out RaycastHit nearest)
+    {
+        nearest = default;
+        bool found = false;
+        foreach (RaycastHit hit in Physics.CapsuleCastAll(position - half, position + half, bodyRadius, direction, distance, ~0, QueryTriggerInteraction.Ignore))
+        {
+            // Already-overlapping hits report zero distance; skip them rather than freeze in place.
+            if (IsPlayer(hit.collider) || hit.distance <= 0f) continue;
+            if (!found || hit.distance < nearest.distance) { nearest = hit; found = true; }
+        }
+        return found;
+    }
+
+    private Color EyeColour(out float glow)
+    {
+        if (IsHunting) { glow = 2.2f; return Red; }
+        if (IsSuspicious) { glow = 1.3f; return Amber; }
+        glow = 0.6f;
+        return new Color(0.3f, 0.95f, 0.85f);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(1f, 0.5f, 0.2f, 0.6f);
+        Gizmos.DrawWireSphere(transform.position, sightRange);
+        if (route == null || route.childCount == 0) return;
+        Gizmos.color = Color.red;
+        for (int i = 0; i < route.childCount; i++)
+        {
+            int next = i + 1;
+            if (next >= route.childCount && !loop) break;
+            Gizmos.DrawLine(route.GetChild(i).position, route.GetChild(next % route.childCount).position);
+            Gizmos.DrawWireSphere(route.GetChild(i).position, 0.6f);
+        }
+    }
+}

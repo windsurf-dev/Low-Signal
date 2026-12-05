@@ -24,6 +24,11 @@ public sealed class SaveGameService : MonoBehaviour
     }
 
     public static bool IsPaused { get; private set; }
+    /// <summary>
+    /// Raised once an area has loaded and any saved or carried state is back in place, just before its arrival
+    /// autosave, so changes made here (such as unlocking an ability) are in that checkpoint.
+    /// </summary>
+    public static event Action<Scene> AreaReady;
     private static int pauseChangedFrame = -1;
     public static bool InputBlockedThisFrame => IsPaused || pauseChangedFrame == Time.frameCount;
     public bool IsLoading { get; private set; }
@@ -31,6 +36,8 @@ public sealed class SaveGameService : MonoBehaviour
     public bool HasSaveFiles => File.Exists(Store.FilePath) || File.Exists(Store.BackupPath);
     /// <summary>True until the autosave made on arriving in an area is written, so intros can wait for it.</summary>
     public bool ArrivalSavePending => saveOnArrival;
+    /// <summary>True in a game started or loaded from the title screen; false when an area is played directly in the Editor.</summary>
+    public bool SessionActive => sessionActive;
     public string LastMessage { get; private set; }
     public event Action<string> Message;
     private SaveGameStore store;
@@ -43,7 +50,7 @@ public sealed class SaveGameService : MonoBehaviour
     private bool newGameIntroPending;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() { instance = null; IsPaused = false; pauseChangedFrame = -1; }
+    private static void ResetStatics() { instance = null; IsPaused = false; pauseChangedFrame = -1; AreaReady = null; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap() { _ = Instance; }
@@ -215,6 +222,7 @@ public sealed class SaveGameService : MonoBehaviour
         travelingPlayer = null;
         IsLoading = false;
         if (player.GetComponent<GameplaySaveMenu>() == null) player.gameObject.AddComponent<GameplaySaveMenu>();
+        AreaReady?.Invoke(scene);
         if (restoring)
         {
             saveOnArrival = false;
@@ -235,6 +243,7 @@ public sealed class SaveGameService : MonoBehaviour
         player.GetComponent<PlayerInventory>()?.CaptureSaveState(snapshot.player);
         foreach (var item in InScene<PickupItem>(scene)) snapshot.items.Add(item.CaptureSaveState());
         foreach (var guardian in InScene<ShallowsFishBoss>(scene)) snapshot.guardians.Add(guardian.CaptureSaveState());
+        BlueprintCache.CaptureDownloaded(scene, snapshot.blueprints);
         session.scenes.RemoveAll(s => s.scenePath == scene.path);
         session.scenes.Add(snapshot);
     }
@@ -249,6 +258,7 @@ public sealed class SaveGameService : MonoBehaviour
             if (items.TryGetValue(itemState.id, out var item)) item.RestoreSaveState(itemState);
         foreach (var guardianState in state.guardians)
             if (guardians.TryGetValue(guardianState.id, out var guardian)) guardian.RestoreSaveState(guardianState);
+        BlueprintCache.RestoreDownloaded(scene, state.blueprints);
         // The inventory holds this scene's items, so it comes back whenever the scene does, not only on a load.
         player.GetComponent<PlayerInventory>()?.RestoreSaveState(state.player, items);
         if (restorePlayer)

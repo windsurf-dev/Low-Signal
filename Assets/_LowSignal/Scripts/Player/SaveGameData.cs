@@ -19,6 +19,8 @@ public sealed class SceneSaveData
     public PlayerSaveData player;
     public List<PickupSaveData> items = new List<PickupSaveData>();
     public List<GuardianSaveData> guardians = new List<GuardianSaveData>();
+    /// <summary>SaveIdentity paths of this scene's blueprint caches that have been downloaded (BlueprintCache).</summary>
+    public List<string> blueprints = new List<string>();
 }
 
 [Serializable]
