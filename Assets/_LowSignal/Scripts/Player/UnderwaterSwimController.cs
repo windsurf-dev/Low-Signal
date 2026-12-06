@@ -153,14 +153,15 @@ public class UnderwaterSwimController : MonoBehaviour
     public bool IsSwimming => Mode == MovementMode.Swim;
     public bool IsHovering => Mode == MovementMode.Hover;
     /// <summary>True while the swim key is held, for UI feedback.</summary>
-    public bool IsModeKeyHeld => Keyboard.current != null && Keyboard.current[swimModeKey].isPressed;
+    public bool IsModeKeyHeld => GameControls.IsHeld(GameControls.Action.Boost);
     /// <summary>True while the rise key is held, for UI feedback.</summary>
-    public bool IsAscendKeyHeld => Keyboard.current != null && Keyboard.current[ascendKey].isPressed;
+    public bool IsAscendKeyHeld => GameControls.IsHeld(GameControls.Action.SwimUp);
     /// <summary>True while the sink key is held, for UI feedback.</summary>
-    public bool IsDescendKeyHeld => Keyboard.current != null && Keyboard.current[descendKey].isPressed;
+    public bool IsDescendKeyHeld => GameControls.IsHeld(GameControls.Action.SwimDown);
     /// <summary>Key labels for UI hints, so the HUD follows any rebinding.</summary>
-    public string AscendKeyName => ascendKey.ToString().ToUpperInvariant();
-    public string DescendKeyName => descendKey.ToString().ToUpperInvariant();
+    public string ModeKeyName => GameControls.GetBindingLabel(GameControls.Action.Boost);
+    public string AscendKeyName => GameControls.GetBindingLabel(GameControls.Action.SwimUp);
+    public string DescendKeyName => GameControls.GetBindingLabel(GameControls.Action.SwimDown);
     /// <summary>Raised after the robot switches between hover and swim.</summary>
     public event Action<MovementMode> ModeChanged;
     /// <summary>The robot model's root (or the placeholder body), for attaching things that should move with the model.</summary>
@@ -187,8 +188,6 @@ public class UnderwaterSwimController : MonoBehaviour
             return;
         }
 
-        // A dynamic, solid capsule lets the physics solver stop and slide the swimmer.
-        // Rotation stays frozen for physics; the controller turns the body itself so the capsule leans with the robot.
         body.isKinematic = false;
         body.useGravity = false;
         body.constraints = RigidbodyConstraints.FreezeRotation;
@@ -199,7 +198,6 @@ public class UnderwaterSwimController : MonoBehaviour
         if (energySource == null)
             energySource = GetComponent<PlayerEnergy>();
         viewRestPosition = viewTransform.localPosition;
-        // The pivot is kept as an unrotated offset, so leaning the body does not swing the camera around.
         viewOffset = transform.TransformVector(viewRestPosition);
         followDistance = Mathf.Clamp(followDistance, minCameraDistance, maxCameraDistance);
         currentCameraDistance = followDistance;
@@ -319,18 +317,17 @@ public class UnderwaterSwimController : MonoBehaviour
                 followDistance = Mathf.Clamp(followDistance - Mathf.Sign(scroll) * zoomStep,
                     minCameraDistance, maxCameraDistance);
         }
-        if (keyboard == null)
-            return false;
 
-        if (keyboard.wKey.isPressed) moveInput.z += 1f;
-        if (keyboard.sKey.isPressed) moveInput.z -= 1f;
-        if (keyboard.dKey.isPressed) moveInput.x += 1f;
-        if (keyboard.aKey.isPressed) moveInput.x -= 1f;
-        if (keyboard[ascendKey].isPressed) moveInput.y += 1f;
-        if (keyboard[descendKey].isPressed) moveInput.y -= 1f;
+        if (GameControls.IsHeld(GameControls.Action.Forward)) moveInput.z += 1f;
+        if (GameControls.IsHeld(GameControls.Action.Backward)) moveInput.z -= 1f;
+        if (GameControls.IsHeld(GameControls.Action.Right)) moveInput.x += 1f;
+        if (GameControls.IsHeld(GameControls.Action.Left)) moveInput.x -= 1f;
+        if (GameControls.IsHeld(GameControls.Action.SwimUp)) moveInput.y += 1f;
+        if (GameControls.IsHeld(GameControls.Action.SwimDown)) moveInput.y -= 1f;
+        
         // Diagonal input must not exceed the speed of a single direction.
         moveInput = Vector3.ClampMagnitude(moveInput, 1f);
-        return keyboard[swimModeKey].isPressed;
+        return GameControls.IsHeld(GameControls.Action.Boost);
     }
 
     private void SetMode(MovementMode next)
