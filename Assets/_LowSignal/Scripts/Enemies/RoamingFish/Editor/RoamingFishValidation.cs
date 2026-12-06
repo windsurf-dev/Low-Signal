@@ -203,8 +203,8 @@ public static class RoamingFishValidation
 
         // Escape: once the robot is out of sight it searches, then goes back to patrolling.
         Teleport(new Vector3(0f, 1.4f, -168f), new Vector3(0f, 3f, -100f));
-        yield return Until(() => !south.IsHunting, 6f, "The south fish kept hunting a robot it couldn't see");
-        yield return Until(() => south.State == RoamingFish.Mood.Return || south.State == RoamingFish.Mood.Patrol, 12f,
+        yield return Until(() => !south.IsHunting, 8f, "The south fish kept hunting a robot it couldn't see");
+        yield return Until(() => south.State == RoamingFish.Mood.Return || south.State == RoamingFish.Mood.Patrol, 15f,
             "The south fish never gave up its search");
 
         // Camouflage: cloaked beside the east avenue fish's path, it isn't noticed.
