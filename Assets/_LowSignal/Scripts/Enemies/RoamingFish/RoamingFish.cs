@@ -45,10 +45,10 @@ public class RoamingFish : MonoBehaviour
 
     [Header("Swimming")]
     [SerializeField, Min(0.1f)] private float patrolSpeed = 3.5f;
-    [SerializeField, Min(0.1f)] private float investigateSpeed = 5f;
-    [Tooltip("The robot hovers at 4.5 and swims at up to 12, so it can only out-swim a chase with its jets.")]
-    [SerializeField, Min(0.1f)] private float chaseSpeed = 8.5f;
-    [SerializeField, Min(0.1f)] private float lungeSpeed = 15f;
+    [SerializeField, Min(0.1f)] private float investigateSpeed = 6f;
+    [Tooltip("The robot hovers at 4.5 and swims at up to 12, so it can only out-swim a chase with its jets, and barely.")]
+    [SerializeField, Min(0.1f)] private float chaseSpeed = 10f;
+    [SerializeField, Min(0.1f)] private float lungeSpeed = 18f;
     [Tooltip("Metres per second gained or lost each second.")]
     [SerializeField, Min(0.1f)] private float acceleration = 6f;
     [Tooltip("Degrees per second it can turn while patrolling, and while hunting.")]
@@ -67,44 +67,44 @@ public class RoamingFish : MonoBehaviour
     [SerializeField] private float ceiling = 147f;
 
     [Header("Senses")]
-    [SerializeField, Min(1f)] private float sightRange = 26f;
+    [SerializeField, Min(1f)] private float sightRange = 50f;
     [Tooltip("How far it sees the robot while the robot's LIGHT is on.")]
-    [SerializeField, Min(1f)] private float lightSightRange = 42f;
+    [SerializeField, Min(1f)] private float lightSightRange = 85f;
     [Tooltip("Width of its view ahead, in degrees. Within close range it senses the robot all round.")]
-    [SerializeField, Range(10f, 360f)] private float fieldOfView = 140f;
-    [SerializeField, Min(0f)] private float closeRange = 6f;
+    [SerializeField, Range(10f, 360f)] private float fieldOfView = 180f;
+    [SerializeField, Min(0f)] private float closeRange = 10f;
     [Tooltip("Within this distance of its body it notices the robot at once, even camouflaged: a bump.")]
     [SerializeField, Min(0f)] private float contactRange = 2.2f;
     [Tooltip("How far away it hears a SONAR BLAST ping. Zero makes it deaf.")]
-    [SerializeField, Min(0f)] private float hearingRange = 35f;
+    [SerializeField, Min(0f)] private float hearingRange = 55f;
     [Tooltip("Awareness (0 to 1) at which it comes to look. At 1 it chases.")]
     [SerializeField, Range(0.05f, 0.95f)] private float suspicion = 0.35f;
     [Tooltip("Seconds of watching to go from unaware to chasing, at close range and at the edge of its sight.")]
-    [SerializeField, Min(0.05f)] private float closeNoticeSeconds = 0.5f;
-    [SerializeField, Min(0.05f)] private float farNoticeSeconds = 2.5f;
-    [SerializeField, Min(0f)] private float forgetPerSecond = 0.2f;
+    [SerializeField, Min(0.05f)] private float closeNoticeSeconds = 0.3f;
+    [SerializeField, Min(0.05f)] private float farNoticeSeconds = 1.8f;
+    [SerializeField, Min(0f)] private float forgetPerSecond = 0.12f;
     [Tooltip("Seconds out of sight before a chase becomes a search.")]
-    [SerializeField, Min(0.1f)] private float loseSightSeconds = 3f;
+    [SerializeField, Min(0.1f)] private float loseSightSeconds = 5f;
     [Tooltip("Seconds it looks around where it noticed something, and searches where it lost the robot.")]
     [SerializeField, Min(0f)] private float investigateSeconds = 4f;
-    [SerializeField, Min(0f)] private float searchSeconds = 7f;
+    [SerializeField, Min(0f)] private float searchSeconds = 10f;
     [Tooltip("It gives up on a robot this far from its route.")]
-    [SerializeField, Min(5f)] private float leashDistance = 70f;
+    [SerializeField, Min(5f)] private float leashDistance = 100f;
 
     [Header("Attack")]
     [Tooltip("How close it must be to lunge, from its head.")]
-    [SerializeField, Min(0.5f)] private float lungeRange = 7f;
+    [SerializeField, Min(0.5f)] private float lungeRange = 9f;
     [SerializeField, Min(0.1f)] private float lungeSeconds = 0.8f;
     [Tooltip("How close its head must get to the robot's centre to bite.")]
     [SerializeField, Min(0.1f)] private float biteRadius = 1.8f;
     [Tooltip("Energy a bite takes, out of PlayerEnergy's maximum (100 by default).")]
-    [SerializeField, Min(0f)] private float biteEnergy = 30f;
+    [SerializeField, Min(0f)] private float biteEnergy = 40f;
     [Tooltip("Speed the robot is knocked away at, in metres per second.")]
     [SerializeField, Min(0f)] private float knockback = 11f;
     [Tooltip("Seconds it swims on past after a bite or a missed lunge before turning to come again.")]
-    [SerializeField, Min(0f)] private float recoverSeconds = 2.2f;
+    [SerializeField, Min(0f)] private float recoverSeconds = 1.6f;
     [Tooltip("Seconds between this fish's bites; any two bites by different fish are at least 1.5 s apart.")]
-    [SerializeField, Min(0f)] private float biteCooldown = 3f;
+    [SerializeField, Min(0f)] private float biteCooldown = 2f;
 
     private const float Skin = 0.05f;
     private const float AnyBiteGap = 1.5f;

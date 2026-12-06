@@ -53,9 +53,9 @@ MonoBehaviour:
   loop: 0
   startPoint: 0
   patrolSpeed: 3.5
-  investigateSpeed: 5
-  chaseSpeed: 8.5
-  lungeSpeed: 15
+  investigateSpeed: 6
+  chaseSpeed: 10
+  lungeSpeed: 18
   acceleration: 6
   patrolTurnRate: 60
   chaseTurnRate: 140
@@ -65,27 +65,27 @@ MonoBehaviour:
   huntingClearance: 0.9
   separation: 8
   ceiling: 147
-  sightRange: 26
-  lightSightRange: 42
-  fieldOfView: 140
-  closeRange: 6
+  sightRange: 50
+  lightSightRange: 85
+  fieldOfView: 180
+  closeRange: 10
   contactRange: 2.2
-  hearingRange: 35
+  hearingRange: 55
   suspicion: 0.35
-  closeNoticeSeconds: 0.5
-  farNoticeSeconds: 2.5
-  forgetPerSecond: 0.2
-  loseSightSeconds: 3
+  closeNoticeSeconds: 0.3
+  farNoticeSeconds: 1.8
+  forgetPerSecond: 0.12
+  loseSightSeconds: 5
   investigateSeconds: 4
-  searchSeconds: 7
-  leashDistance: 70
-  lungeRange: 7
+  searchSeconds: 10
+  leashDistance: 100
+  lungeRange: 9
   lungeSeconds: 0.8
   biteRadius: 1.8
-  biteEnergy: 30
+  biteEnergy: 40
   knockback: 11
-  recoverSeconds: 2.2
-  biteCooldown: 3
+  recoverSeconds: 1.6
+  biteCooldown: 2
 --- !u!114 &1714957509721760840
 MonoBehaviour:
   m_ObjectHideFlags: 0

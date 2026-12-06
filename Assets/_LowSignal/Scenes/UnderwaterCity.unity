@@ -15,14 +15,14 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.055, g: 0.16, b: 0.17, a: 1}
+  m_FogColor: {r: 0.01, g: 0.03, b: 0.035, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.008
+  m_FogDensity: 0.028
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.28, g: 0.46, b: 0.44, a: 1}
-  m_AmbientEquatorColor: {r: 0.16, g: 0.26, b: 0.24, a: 1}
-  m_AmbientGroundColor: {r: 0.08, g: 0.12, b: 0.1, a: 1}
+  m_AmbientSkyColor: {r: 0.07, g: 0.115, b: 0.11, a: 1}
+  m_AmbientEquatorColor: {r: 0.04, g: 0.065, b: 0.06, a: 1}
+  m_AmbientGroundColor: {r: 0.02, g: 0.03, b: 0.025, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -81237,7 +81237,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 0.65, g: 0.83, b: 0.76, a: 1}
-  m_Intensity: 1.25
+  m_Intensity: 0.3
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -142755,6 +142755,18 @@ PrefabInstance:
     - target: {fileID: 1985234300846547393, guid: b6f8a44df2b9bee498758ed30e9923d2, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7842900509342642738, guid: b6f8a44df2b9bee498758ed30e9923d2, type: 3}
+      propertyPath: m_BackGroundColor.b
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 7842900509342642738, guid: b6f8a44df2b9bee498758ed30e9923d2, type: 3}
+      propertyPath: m_BackGroundColor.g
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 7842900509342642738, guid: b6f8a44df2b9bee498758ed30e9923d2, type: 3}
+      propertyPath: m_BackGroundColor.r
+      value: 0.01
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

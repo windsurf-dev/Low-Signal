@@ -335,13 +335,13 @@ public static partial class UnderwaterCityBuilder
     {
         RenderSettings.skybox=null;
         RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
-        RenderSettings.fogColor=new Color(.055f,.16f,.17f);RenderSettings.fogDensity=.008f;
+        RenderSettings.fogColor=new Color(.01f,.03f,.035f);RenderSettings.fogDensity=.028f;
         RenderSettings.ambientMode=AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor=new Color(.28f,.46f,.44f);
-        RenderSettings.ambientEquatorColor=new Color(.16f,.26f,.24f);
-        RenderSettings.ambientGroundColor=new Color(.08f,.12f,.10f);
+        RenderSettings.ambientSkyColor=new Color(.07f,.115f,.11f);
+        RenderSettings.ambientEquatorColor=new Color(.04f,.065f,.06f);
+        RenderSettings.ambientGroundColor=new Color(.02f,.03f,.025f);
         var sun=Group("Filtered light from surface");sun.rotation=Quaternion.Euler(58,-35,0);
-        var light=sun.gameObject.AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(.65f,.83f,.76f);light.intensity=1.25f;light.shadows=LightShadows.Soft;
+        var light=sun.gameObject.AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(.65f,.83f,.76f);light.intensity=.3f;light.shadows=LightShadows.Soft;
         RenderSettings.sun=light;
     }
 
