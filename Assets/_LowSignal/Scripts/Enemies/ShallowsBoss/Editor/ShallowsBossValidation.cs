@@ -95,8 +95,8 @@ public static class ShallowsBossValidation
             else
             {
                 Require(EditorApplication.timeSinceStartup < deadline, "Scene transition timed out");
-                if (SceneManager.GetActiveScene().name != "UnderwaterCity") return;
-                Debug.Log("GUARDIAN_PLAY_PASS: distant/held/unrelated/duplicate rejection; placed event; offering lock; route; passage; UnderwaterCity transition.");
+                if (SceneManager.GetActiveScene().name != "DeepReach") return;
+                Debug.Log("GUARDIAN_PLAY_PASS: distant/held/unrelated/duplicate rejection; placed event; offering lock; route; passage; DeepReach transition.");
                 SessionState.SetBool("GuardianValidation", false);
                 EditorApplication.Exit(0);
             }

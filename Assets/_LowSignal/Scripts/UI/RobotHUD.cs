@@ -351,8 +351,8 @@ public class RobotHUD : MonoBehaviour
         float keyTop = (StripHeight - 24f - KeyTravel) * 0.5f;
         wheel = PlaceCentred(CreateRect("Ability Wheel", strip), 14f, (StripHeight - 24f) * 0.5f, 24f, 24f);
         wheelImage = AddImage(Stretch(CreateRect("Dots", wheel)), DotRingSprite(72));
-        tabKey = new Keycap("Tab", strip, headingFont, "TAB", 9, new Vector2(44f, 24f),
-            () => abilityWheel != null ? abilityWheel.IsOpen : Keyboard.current != null && Keyboard.current.tabKey.isPressed);
+        tabKey = new Keycap("Tab", strip, headingFont, GameControls.GetBindingLabel(GameControls.Action.Hub), 9, new Vector2(44f, 24f),
+            () => abilityWheel != null ? abilityWheel.IsOpen : GameControls.IsHeld(GameControls.Action.Hub));
         tabKey.PlaceAt(46f, keyTop);
         if (abilityWheel == null)
             return;

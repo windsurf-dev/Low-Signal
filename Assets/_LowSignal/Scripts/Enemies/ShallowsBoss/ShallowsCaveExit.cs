@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 public class ShallowsCaveExit : MonoBehaviour
 {
     public ShallowsFishBoss boss;
-    public string destinationScene = "UnderwaterCity";
+    public string destinationScene = "DeepReach";
     bool loading;
     bool reportedError;
 

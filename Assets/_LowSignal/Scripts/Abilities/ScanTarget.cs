@@ -45,6 +45,7 @@ public class ScanTarget : MonoBehaviour
     {
         LastScanned = Time.time;
         WorldMarkerLayer.Mark(transform, markerOffset, Amber, markerSeconds, Label);
+        GameAudio.PlayUI(SoundId.SignalBlip);
         Scanned?.Invoke();
     }
 }

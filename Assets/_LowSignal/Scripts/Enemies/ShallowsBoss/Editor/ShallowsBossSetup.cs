@@ -111,7 +111,7 @@ public static class ShallowsBossSetup
         blocker.rotation = cave.rotation;
         boss.passageBlocker = blocker.gameObject.AddComponent<BoxCollider>();
         ((BoxCollider)boss.passageBlocker).size = new Vector3(15, 12, 0.5f);
-        var exit = Node("Cave exit to UnderwaterCity", root, Local(0, 5, 2.5f));
+        var exit = Node("Cave exit to DeepReach", root, Local(0, 5, 2.5f));
         exit.rotation = cave.rotation;
         var trigger = exit.gameObject.AddComponent<BoxCollider>();
         trigger.isTrigger = true; trigger.size = new Vector3(10, 7, 2);

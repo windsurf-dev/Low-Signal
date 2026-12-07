@@ -21,6 +21,8 @@ public sealed class SceneSaveData
     public List<GuardianSaveData> guardians = new List<GuardianSaveData>();
     /// <summary>SaveIdentity paths of this scene's blueprint caches that have been downloaded (BlueprintCache).</summary>
     public List<string> blueprints = new List<string>();
+    /// <summary>The area's puzzle progress flags (LevelProgress), such as code fragments found and doors unlocked.</summary>
+    public List<string> progress = new List<string>();
 }
 
 [Serializable]

@@ -110,6 +110,8 @@ public class SonarBlast : MonoBehaviour, IRobotAbility
             }
             audioSource.PlayOneShot(pingClip, pingVolume);
         }
+        else
+            GameAudio.Play(SoundId.SonarPing, transform.position);
         Pinged?.Invoke(new SonarPing(this, transform.position, contactRange, contactSpeed));
         return true;
     }

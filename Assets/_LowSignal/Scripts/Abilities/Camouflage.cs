@@ -114,6 +114,7 @@ public class Camouflage : MonoBehaviour, IRobotAbility
     {
         if (on == IsOn) return;
         IsOn = on;
+        GameAudio.Play(on ? SoundId.CamoOn : SoundId.CamoOff, transform.position);
         if (!on) return;
         LastBreak = null;
         // A lit robot can't hide, so cloaking puts the light out; switching it back on drops the cloak.
@@ -125,6 +126,7 @@ public class Camouflage : MonoBehaviour, IRobotAbility
         if (!IsOn) return;
         IsOn = false;
         LastBreak = reason;
+        GameAudio.Play(SoundId.CamoOff, transform.position);
         Broken?.Invoke(reason);
         string detail = reason == "LIGHT" ? "Your light gave you away"
             : reason == "SONAR" ? "The sonar ping gave you away"

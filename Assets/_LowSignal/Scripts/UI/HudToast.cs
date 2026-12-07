@@ -21,9 +21,13 @@ public class HudToast : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => current = null;
 
-    /// <summary>Shows a toast for the given seconds. The kicker is the small label above the title; icon is optional.</summary>
-    public static void Show(string kicker, string title, string detail, Color accent, float seconds, Sprite icon = null)
+    /// <summary>
+    /// Shows a toast for the given seconds. The kicker is the small label above the title; icon is optional. It chimes
+    /// as it appears; pass another sound to suit the message, or SoundId.None for silence.
+    /// </summary>
+    public static void Show(string kicker, string title, string detail, Color accent, float seconds, Sprite icon = null, SoundId sound = SoundId.UiToast)
     {
+        GameAudio.PlayUI(sound);
         if (current == null) current = Build();
         current.Display(kicker, title, detail, accent, seconds, icon);
     }

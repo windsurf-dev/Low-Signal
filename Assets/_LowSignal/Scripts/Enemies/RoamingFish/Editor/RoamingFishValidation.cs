@@ -39,6 +39,7 @@ public static class RoamingFishValidation
     static Flashlight flashlight;
     static SonarBlast sonar;
     static Scanner scanner;
+    static RobotGlow glow;
     static PowerFailure power;
     static BlueprintTracker tracker;
     static Camera view;
@@ -151,6 +152,15 @@ public static class RoamingFishValidation
         Require(camo != null, "The player has no Camouflage");
         Require(power != null, "The city's player has no PowerFailure");
         Require(tracker != null, "The city has no BlueprintTracker");
+
+        // Pitch black: no light but what things give off themselves, the robot's own glow among them.
+        Require(RenderSettings.ambientLight.maxColorComponent < 0.001f && RenderSettings.reflectionIntensity < 0.001f
+            && RenderSettings.fogColor.maxColorComponent < 0.001f, "The city isn't pitch black: ambient " + RenderSettings.ambientLight
+            + ", reflections " + RenderSettings.reflectionIntensity + ", fog " + RenderSettings.fogColor);
+        Require(!UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Any(l => l.type == LightType.Directional && l.isActiveAndEnabled),
+            "Light from the surface still reaches the city");
+        glow = player.GetComponent<RobotGlow>();
+        Require(glow != null && glow.Lamp != null && glow.Lamp.isActiveAndEnabled, "The robot gives off no light of its own");
 
         // Arrival: CAMO unlocks with a toast.
         var unlocker = UnityEngine.Object.FindFirstObjectByType<AbilityUnlockOnArrival>();
@@ -395,6 +405,7 @@ public static class RoamingFishValidation
         yield return Until(() => hunter.Bites > bites, 14f, hunter.name + " never bit the robot on a nearly flat battery");
         yield return Until(() => power.IsDead, 1f, "Losing the last energy to a bite didn't end in SIGNAL LOST");
         yield return Wait(1.3f);
+        Require(!glow.Lamp.enabled, "The robot's own light stayed on after SIGNAL LOST");
         Capture("10 signal lost");
 
         // The glowing materials keep their emission (without the keyword the eyes and screens render black).

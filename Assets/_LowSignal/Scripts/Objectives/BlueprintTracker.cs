@@ -42,6 +42,7 @@ public class BlueprintTracker : MonoBehaviour
     private RectTransform panel, prompt, progressBar;
     private Keycap promptKey;
     private BlueprintCache holding;
+    private SoundLoop downloadSound;
 
     public int Total { get; private set; }
     public int Collected { get; private set; }
@@ -97,9 +98,13 @@ public class BlueprintTracker : MonoBehaviour
         holding = Target;
         bool held = Target != null && Keyboard.current != null && Keyboard.current[interactKey].isPressed;
         Progress = held ? Progress + Time.deltaTime / downloadSeconds : Mathf.MoveTowards(Progress, 0f, Time.deltaTime * 3f);
+        if (held && downloadSound == null) downloadSound = GameAudio.Loop(SoundId.DownloadLoop);
+        else if (!held && downloadSound != null) { downloadSound.Stop(0.15f); downloadSound = null; }
         if (held && Progress >= 1f)
         {
             Progress = 0f;
+            downloadSound?.Stop(0.05f);
+            downloadSound = null;
             Target.CompleteDownload();
         }
         UpdatePanel(cutscene);
@@ -144,7 +149,7 @@ public class BlueprintTracker : MonoBehaviour
         Count();
         bool done = Collected >= Total;
         HudToast.Show("DATA CACHE", "BLUEPRINT ACQUIRED",
-            done ? completeText : Collected + " / " + Total + " recovered", Cyan, 3f);
+            done ? completeText : Collected + " / " + Total + " recovered", Cyan, 3f, null, SoundId.DownloadDone);
         if (checkpointOnDownload && SaveGameService.Instance.SessionActive) SaveGameService.Instance.TrySave(out _);
     }
 

@@ -56,14 +56,20 @@ public class LureGlow : MonoBehaviour
         if (swayPivot != null) swayRest = swayPivot.localRotation;
     }
 
+    private SoundLoop hum;
+
     private void OnEnable()
     {
         if (scan != null) scan.Scanned += Flare;
+        // Close up, a lure hums: a hint, in the dark, that something is there.
+        hum = GameAudio.Loop(SoundId.LureHum, bulb != null ? bulb.transform : transform);
     }
 
     private void OnDisable()
     {
         if (scan != null) scan.Scanned -= Flare;
+        hum?.Stop(0.5f);
+        hum = null;
     }
 
     /// <summary>Flares brightly for a moment, then settles back.</summary>

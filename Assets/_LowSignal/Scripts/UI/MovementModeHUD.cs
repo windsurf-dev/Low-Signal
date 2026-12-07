@@ -159,7 +159,7 @@ public class MovementModeHUD : MonoBehaviour
         swimIcon = swimImage.rectTransform;
         hoverImage.preserveAspect = swimImage.preserveAspect = true;
 
-        spaceKey = new Keycap("Space", root, keyFont, "SPACE", 10, new Vector2(SpaceKeyWidth, SpaceKeyHeight), () => swimController.IsModeKeyHeld);
+        spaceKey = new Keycap("Space", root, keyFont, swimController.ModeKeyName, 10, new Vector2(SpaceKeyWidth, SpaceKeyHeight), () => swimController.IsModeKeyHeld);
 
         // Rise above sink, each with its arrow, on their own angular glass plate.
         heightPlate = CreateRect("Rise and Sink", root);

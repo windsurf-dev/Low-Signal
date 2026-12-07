@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 5355298327605685661}
   - component: {fileID: 7446085066355617582}
   - component: {fileID: 3300671325800713450}
+  - component: {fileID: 5256433797678821096}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -345,6 +346,22 @@ MonoBehaviour:
   vignette: 0.32
   vignetteColor: {r: 0.04, g: 0.32, b: 0.38, a: 1}
   chromaticAberration: 0.35
+--- !u!114 &5256433797678821096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1985234300846547393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 098aa8dcfe78e21488d378f2caf20238, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Boost
+  burstSpeed: 26
+  burstSeconds: 0.6
+  cooldown: 2.5
+  energyCost: 12
 --- !u!1 &2224989638762674028
 GameObject:
   m_ObjectHideFlags: 0

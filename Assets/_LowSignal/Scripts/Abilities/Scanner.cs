@@ -102,6 +102,7 @@ public class Scanner : MonoBehaviour, IRobotAbility
             return false;
         readyAt = Time.time + cooldown;
         StartCoroutine(Sweep(transform.position));
+        GameAudio.Play(SoundId.ScanSweep, transform.position);
         return true;
     }
 
