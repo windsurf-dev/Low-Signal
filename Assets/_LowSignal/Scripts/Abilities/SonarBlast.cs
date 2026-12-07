@@ -31,10 +31,10 @@ public readonly struct SonarPing
 /// sends out a short, bright pulse: a glowing sphere bursts out from the robot in every direction and fades as it
 /// grows, and a ping plays. The sphere is drawn as a shell (Low Signal/Sonar Pulse shader), bright only at its edges,
 /// so it reads as a bubble of sound sweeping outward, and as a ring of light around the screen once it passes the camera.
-/// The ping itself travels much further than the visible pulse (contact range): hidden objects within it answer, such
-/// as blueprint caches (BlueprintCache), which get a HUD marker even through walls, and creatures (RoamingFish) show up
-/// briefly too. Creatures also hear it and come to look, and it drops the robot's camouflage. Anything can listen
-/// through the static Pinged event. It runs on a timer, not energy: a cooldown stops it being spammed.
+/// The ping itself travels much further than the visible pulse (contact range): the sonar is for fish, and every creature
+/// within it (RoamingFish, angler fish included) shows up briefly with a red FISH marker on the HUD, even through walls,
+/// which tells an angler's lure from a blueprint beacon's light. Roaming fish also hear it and come to look, and it drops
+/// the robot's camouflage. Anything can listen through the static Pinged event. It runs on a timer, not energy: a cooldown stops it being spammed.
 /// </summary>
 [DisallowMultipleComponent]
 public class SonarBlast : MonoBehaviour, IRobotAbility

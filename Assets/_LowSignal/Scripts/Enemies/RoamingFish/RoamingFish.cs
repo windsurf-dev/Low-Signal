@@ -21,6 +21,8 @@ using static HudStyle;
 ///    comes again. Losing sight of the robot for a few seconds sends it to search where it was last seen, and a robot
 ///    that leaves its territory (too far from its route) is let go.
 ///  - Search, then Return: it circles the last sighting for a while, then swims back to the nearest route point.
+/// A lurking fish (`lurk`, the angler fish) is an ambush predator instead: it holds still at its post, where it was
+/// placed, facing the way it was placed, and after a hunt swims back there; its territory is measured from the post.
 /// The swimming look (tail swing and eye glow) is FishSwimMotion's; FishThreatHUD shows the robot when it is noticed
 /// or hunted. Fish are not saved: they start their routes again on load.
 /// </summary>
@@ -42,6 +44,9 @@ public class RoamingFish : MonoBehaviour
     public bool loop;
     [Tooltip("The route point it starts toward.")]
     [Min(0)] public int startPoint;
+    [Tooltip("An ambush predator: it holds still where it was placed, facing the way it was placed, rather than following "
+        + "a route, and swims back there after a hunt.")]
+    public bool lurk;
 
     [Header("Swimming")]
     [SerializeField, Min(0.1f)] private float patrolSpeed = 3.5f;
@@ -113,6 +118,7 @@ public class RoamingFish : MonoBehaviour
     private int pointIndex;
     private int step = 1;
     private Vector3 home;
+    private Vector3 homeForward;
     private Vector3 heading;
     private float speed;
     private float bank, bankVelocity;
@@ -163,6 +169,7 @@ public class RoamingFish : MonoBehaviour
     {
         motion = GetComponent<FishSwimMotion>();
         home = transform.position;
+        homeForward = transform.forward;
         heading = transform.forward;
         if (route != null)
         {
@@ -417,21 +424,27 @@ public class RoamingFish : MonoBehaviour
         Vector3 desired = target - transform.position;
         desired = desired.sqrMagnitude < 0.01f ? heading : desired.normalized;
 
-        // Keep apart from other fish.
-        foreach (RoamingFish other in All)
+        // A lurker settled at its post only turns to face the way it was placed.
+        bool settled = lurk && State == Mood.Patrol && wantSpeed <= 0f;
+        if (!settled)
         {
-            if (other == this) continue;
-            Vector3 apart = transform.position - other.transform.position;
-            float distance = apart.magnitude;
-            if (distance > 0.01f && distance < separation) desired += apart / distance * (1f - distance / separation) * 1.5f;
+            // Keep apart from other fish.
+            foreach (RoamingFish other in All)
+            {
+                if (other == this) continue;
+                Vector3 apart = transform.position - other.transform.position;
+                float distance = apart.magnitude;
+                if (distance > 0.01f && distance < separation) desired += apart / distance * (1f - distance / separation) * 1.5f;
+            }
+            // Stay off the seabed and roofs, and under the swim limit.
+            float floor = hunting ? huntingClearance : clearance;
+            if (floor > 0f && Physics.Raycast(transform.position, Vector3.down, out RaycastHit below, floor + bodyRadius, ~0, QueryTriggerInteraction.Ignore)
+                && !IsPlayer(below.collider))
+                desired += Vector3.up * (2f * (1f - below.distance / (floor + bodyRadius)));
+            if (transform.position.y > ceiling) desired += Vector3.down;
+            float upTo = State == Mood.Chase || State == Mood.Lunge ? Vector3.Distance(transform.position, target) : float.PositiveInfinity;
+            desired = Avoid(desired.normalized, wantSpeed, upTo);
         }
-        // Stay off the seabed and roofs, and under the swim limit.
-        float floor = hunting ? huntingClearance : clearance;
-        if (floor > 0f && Physics.Raycast(transform.position, Vector3.down, out RaycastHit below, floor + bodyRadius, ~0, QueryTriggerInteraction.Ignore)
-            && !IsPlayer(below.collider))
-            desired += Vector3.up * (2f * (1f - below.distance / (floor + bodyRadius)));
-        if (transform.position.y > ceiling) desired += Vector3.down;
-        desired = Avoid(desired.normalized, wantSpeed);
 
         float turnRate = State == Mood.Lunge ? chaseTurnRate * 1.6f : hunting ? chaseTurnRate : patrolTurnRate;
         Vector3 previous = heading;
@@ -484,10 +497,27 @@ public class RoamingFish : MonoBehaviour
                 return goal;
             case Mood.Return:
             default:
+                if (lurk) return Post(out wantSpeed);
                 wantSpeed = patrolSpeed;
                 return PatrolPoint();
         }
     }
+
+    /// <summary>A lurker's goal: back to its post, then still there, turning to face the way it was placed.</summary>
+    private Vector3 Post(out float wantSpeed)
+    {
+        if (Vector3.Distance(transform.position, home) > 1.5f)
+        {
+            wantSpeed = patrolSpeed;
+            return home;
+        }
+        if (State == Mood.Return) State = Mood.Patrol;
+        wantSpeed = 0f;
+        return transform.position + homeForward * 4f;
+    }
+
+    /// <summary>Where a lurker keeps watch: where it was placed.</summary>
+    public Vector3 PostPosition => home;
 
     private Vector3 PlayerVelocity => playerBody != null ? playerBody.linearVelocity : Vector3.zero;
 
@@ -549,9 +579,10 @@ public class RoamingFish : MonoBehaviour
     }
 
     /// <summary>Steers round whatever is ahead: the clear direction nearest the one it wants.</summary>
-    private Vector3 Avoid(Vector3 desired, float wantSpeed)
+    private Vector3 Avoid(Vector3 desired, float wantSpeed, float upTo)
     {
-        float lookAhead = bodyLength * 0.5f + 2f + wantSpeed;
+        // Looking no further than what it's going for: a lamp post behind the robot is no reason to swerve off it.
+        float lookAhead = Mathf.Min(bodyLength * 0.5f + 2f + wantSpeed, upTo);
         if (Time.time < avoidUntil && Clear(avoidDirection, lookAhead))
             return Vector3.Slerp(avoidDirection, desired, 0.15f).normalized;
         if (Clear(desired, lookAhead)) return desired;

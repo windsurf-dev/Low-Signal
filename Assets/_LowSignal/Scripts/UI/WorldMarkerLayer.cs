@@ -6,7 +6,8 @@ using static HudStyle;
 /// <summary>
 /// HUD markers over things in the world, shown through walls: a coloured rhombus with an optional label and the
 /// distance, which slides to the edge of the screen with an arrow when its target is off-screen or behind the camera.
-/// Sonar contacts use it (BlueprintCache in cyan, RoamingFish in red); call WorldMarkerLayer.Mark from anywhere. It
+/// Sonar contacts (RoamingFish, in red) and scanner signals (ScanTarget, in amber) use it; call WorldMarkerLayer.Mark
+/// from anywhere. It
 /// builds its own canvas in the active scene on first use, and hides while paused, in cutscenes, or once the robot
 /// has lost power.
 /// </summary>

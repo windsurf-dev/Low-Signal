@@ -19,7 +19,7 @@ public class BlueprintTracker : MonoBehaviour
 
     [Header("Quest")]
     [SerializeField] private string title = "BLUEPRINT RECOVERY";
-    [SerializeField] private string objective = "Find data caches with SONAR BLAST";
+    [SerializeField] private string objective = "Scan for blueprint signals";
     [SerializeField] private string completeText = "All blueprints recovered";
 
     [Header("Downloading")]

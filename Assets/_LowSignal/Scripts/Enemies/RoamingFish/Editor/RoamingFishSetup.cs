@@ -6,18 +6,21 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Low Signal > City > Set up roaming fish and blueprint caches fills an open UnderwaterCity with:
+/// Low Signal > City > Set up roaming fish, anglers and blueprint caches fills an open UnderwaterCity with:
 ///  - five RoamingFish on patrol routes (Roaming fish.prefab, the Arapaima model with a darker skin and glowing eyes):
 ///    one swimming back and forth along each of the four outer avenues and one circling the fountain plaza;
-///  - five BlueprintCaches (Blueprint cache.prefab, placeholder crates) for the sonar to find: in the corner shop, in
-///    the transit waiting room, on the municipal offices' roof, in an alley and in the fountain basin;
+///  - five angler fish (Angler fish.prefab, a low-poly Blender model: a black body that vanishes in the dark, and a
+///    glowing lure) lurking at posts: one beside the central avenue and one near each of the collectibles below;
+///  - five BlueprintCaches for the SCANNER to find: lure beacons (Lure beacon.prefab, a light on a stalk that looks like
+///    an angler's lure) on the municipal offices' roof, in an alley and in the fountain basin, and data cases (Data
+///    case.prefab, an orange case with a screen) in the corner shop and the transit waiting room;
 ///  - a BlueprintTracker and an AbilityUnlockOnArrival that unlocks CAMO, and PowerFailure on the city's player so a
 ///    bite that empties the battery ends in SIGNAL LOST.
 /// It also builds those prefabs and their materials, a fish-space copy of the Arapaima mesh for FishSwimMotion to bend,
 /// and adds Camouflage (with its cloak material) to Player.prefab. Everything goes under one root object; move route
-/// points and caches freely afterwards. It refuses to run twice: delete the root object to start again.
+/// points, anglers and caches freely afterwards. It refuses to run twice: delete the root object to start again.
 /// </summary>
-public static class RoamingFishSetup
+public static partial class RoamingFishSetup
 {
     const string ScenePath = "Assets/_LowSignal/Scenes/UnderwaterCity.unity";
     const string RootName = "07 - Roaming fish and blueprint caches";
@@ -29,9 +32,11 @@ public static class RoamingFishSetup
     const string EyeMaterialPath = FishFolder + "/Roaming fish eyes.mat";
     const string FishPrefabPath = FishFolder + "/Roaming fish.prefab";
     const string CacheFolder = "Assets/_LowSignal/Items/Blueprint cache";
-    const string CacheShellPath = CacheFolder + "/Blueprint cache shell.mat";
-    const string CacheScreenPath = CacheFolder + "/Blueprint cache screen.mat";
-    const string CachePrefabPath = CacheFolder + "/Blueprint cache.prefab";
+    // The placeholder crate the collectibles replaced.
+    static readonly string[] RetiredCacheAssets =
+    {
+        CacheFolder + "/Blueprint cache.prefab", CacheFolder + "/Blueprint cache shell.mat", CacheFolder + "/Blueprint cache screen.mat",
+    };
     const string CloakMaterialPath = "Assets/_LowSignal/Characters/Robot/Effects/Camouflage.mat";
     const string PlayerPrefabPath = "Assets/_LowSignal/Characters/Robot/Player.prefab";
     const float FishLength = 5.5f;
@@ -49,6 +54,7 @@ public static class RoamingFishSetup
         public string Name;
         public Vector3 Spot;
         public float Yaw;
+        public bool Lure;
     }
 
     // Avenues run along the street centres (x or z = ±108), above the 8 m street lights; the plaza fish circles the
@@ -80,17 +86,18 @@ public static class RoamingFishSetup
         };
     }
 
-    // Spots to drop each cache onto, looked for straight down from above (the building's floor or roof, or the ground).
+    // Spots to drop each cache onto, looked for straight down from above (the building's floor or roof, or the ground):
+    // lure beacons out in the open, data cases inside the two buildings you can enter.
     static readonly CacheSpot[] Caches =
     {
         new CacheSpot { Name = "corner shop", Spot = new Vector3(-44f, 6f, -20f), Yaw = 200f },
         new CacheSpot { Name = "transit waiting room", Spot = new Vector3(28f, 6f, 74f), Yaw = 20f },
-        new CacheSpot { Name = "municipal offices roof", Spot = new Vector3(-48f, 90f, 30f), Yaw = 140f },
-        new CacheSpot { Name = "southeast alley", Spot = new Vector3(54f, 6f, -54f), Yaw = 90f },
-        new CacheSpot { Name = "fountain basin", Spot = new Vector3(5f, 20f, 0f), Yaw = 270f },
+        new CacheSpot { Name = "municipal offices roof", Spot = new Vector3(-48f, 90f, 30f), Yaw = 140f, Lure = true },
+        new CacheSpot { Name = "southeast alley", Spot = new Vector3(54f, 6f, -54f), Yaw = 90f, Lure = true },
+        new CacheSpot { Name = "fountain basin", Spot = new Vector3(5f, 20f, 0f), Yaw = 270f, Lure = true },
     };
 
-    [MenuItem("Low Signal/City/Set up roaming fish and blueprint caches")]
+    [MenuItem("Low Signal/City/Set up roaming fish, anglers and blueprint caches")]
     static void SetUpFromMenu() => Build(false);
 
     /// <summary>Batch entry: opens the city, (re)builds everything and saves.</summary>
@@ -102,7 +109,7 @@ public static class RoamingFishSetup
             Build(true);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
             AssetDatabase.SaveAssets();
-            foreach (string path in new[] { EyeMaterialPath, CacheScreenPath })
+            foreach (string path in new[] { EyeMaterialPath, CaseScreenPath, LureBulbPath })
             {
                 var glowing = AssetDatabase.LoadAssetAtPath<Material>(path);
                 Debug.Log("GLOW_MATERIAL: " + path + " emission " + (glowing.IsKeywordEnabled("_EMISSION") ? "on" : "OFF"));
@@ -128,7 +135,12 @@ public static class RoamingFishSetup
             Undo.DestroyObjectImmediate(existing);
         }
         GameObject fishPrefab = BuildFishPrefab();
-        GameObject cachePrefab = BuildCachePrefab();
+        // The angler first: it works out how the Blender models arrive, for the collectibles too.
+        GameObject anglerPrefab = BuildAnglerPrefab();
+        GameObject beaconPrefab = BuildBeaconPrefab();
+        GameObject casePrefab = BuildCasePrefab();
+        foreach (string retired in RetiredCacheAssets)
+            if (AssetDatabase.LoadMainAssetAtPath(retired) != null) AssetDatabase.DeleteAsset(retired);
         AddCamouflageToPlayer();
         Physics.SyncTransforms();
 
@@ -160,7 +172,7 @@ public static class RoamingFishSetup
         for (int i = 0; i < Caches.Length; i++)
         {
             Vector3 spot = FindCacheSpot(Caches[i].Spot);
-            var cache = (GameObject)PrefabUtility.InstantiatePrefab(cachePrefab, cacheGroup);
+            var cache = (GameObject)PrefabUtility.InstantiatePrefab(Caches[i].Lure ? beaconPrefab : casePrefab, cacheGroup);
             cache.name = "Blueprint cache " + (i + 1) + " - " + Caches[i].Name;
             cache.transform.SetPositionAndRotation(spot, Quaternion.Euler(0f, Caches[i].Yaw, 0f));
             var data = new SerializedObject(cache.GetComponent<BlueprintCache>());
@@ -168,6 +180,8 @@ public static class RoamingFishSetup
             data.ApplyModifiedPropertiesWithoutUndo();
             Debug.Log("BLUEPRINT_CACHE: " + cache.name + " at " + spot);
         }
+        Physics.SyncTransforms();
+        PlaceAnglers(root, anglerPrefab);
 
         var player = UnityEngine.Object.FindFirstObjectByType<UnderwaterSwimController>();
         if (player == null) throw new Exception("The UnderwaterCity has no player.");
@@ -334,59 +348,6 @@ public static class RoamingFishSetup
                 importer.isReadable = false;
                 importer.SaveAndReimport();
             }
-        }
-    }
-
-    // ---------- Blueprint cache ----------
-
-    static GameObject BuildCachePrefab()
-    {
-        if (!AssetDatabase.IsValidFolder(CacheFolder)) AssetDatabase.CreateFolder("Assets/_LowSignal/Items", "Blueprint cache");
-        Material shell = LitMaterial(CacheShellPath, new Color(0.11f, 0.13f, 0.15f), 0.6f, 0.5f);
-        Material screen = LitMaterial(CacheScreenPath, new Color(0.02f, 0.07f, 0.09f), 0f, 0.85f);
-        Glow(screen, new Color(0.15f, 0.88f, 1f));
-
-        var root = new GameObject("Blueprint cache");
-        try
-        {
-            GameObject Part(PrimitiveType shape, string name, Vector3 position, Vector3 scale, Material material, bool solid)
-            {
-                var part = GameObject.CreatePrimitive(shape);
-                part.name = name;
-                part.transform.SetParent(root.transform, false);
-                part.transform.localPosition = position;
-                part.transform.localScale = scale;
-                part.GetComponent<Renderer>().sharedMaterial = material;
-                if (!solid) UnityEngine.Object.DestroyImmediate(part.GetComponent<Collider>());
-                return part;
-            }
-            // Placeholder art: a rugged data crate with a screen on its front and a status lamp on top.
-            Part(PrimitiveType.Cube, "Crate", new Vector3(0f, 0.3f, 0f), new Vector3(0.9f, 0.6f, 0.6f), shell, true);
-            Part(PrimitiveType.Cube, "Lid rim", new Vector3(0f, 0.62f, 0f), new Vector3(0.96f, 0.06f, 0.66f), shell, false);
-            GameObject face = Part(PrimitiveType.Cube, "Screen", new Vector3(0f, 0.34f, -0.305f), new Vector3(0.56f, 0.28f, 0.02f), screen, false);
-            GameObject lampTop = Part(PrimitiveType.Sphere, "Status lamp", new Vector3(0.32f, 0.68f, -0.18f), Vector3.one * 0.09f, screen, false);
-            var lamp = new GameObject("Lamp").AddComponent<Light>();
-            lamp.transform.SetParent(root.transform, false);
-            lamp.transform.localPosition = new Vector3(0f, 0.75f, -0.6f);
-            lamp.type = LightType.Point;
-            lamp.color = new Color(0.15f, 0.88f, 1f);
-            lamp.range = 4.5f;
-            lamp.intensity = 1.5f;
-            lamp.shadows = LightShadows.None;
-
-            var cache = root.AddComponent<BlueprintCache>();
-            var data = new SerializedObject(cache);
-            SerializedProperty glowing = data.FindProperty("glowParts");
-            glowing.arraySize = 2;
-            glowing.GetArrayElementAtIndex(0).objectReferenceValue = face.GetComponent<Renderer>();
-            glowing.GetArrayElementAtIndex(1).objectReferenceValue = lampTop.GetComponent<Renderer>();
-            data.FindProperty("lamp").objectReferenceValue = lamp;
-            data.ApplyModifiedPropertiesWithoutUndo();
-            return PrefabUtility.SaveAsPrefabAsset(root, CachePrefabPath);
-        }
-        finally
-        {
-            UnityEngine.Object.DestroyImmediate(root);
         }
     }
 

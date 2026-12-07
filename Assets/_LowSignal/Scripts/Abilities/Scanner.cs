@@ -10,9 +10,10 @@ using static HudStyle;
 /// picked up glints as the sweep passes it: a warm light flares at the item a few times, so treasure hidden among rocks
 /// and seagrass stands out. Each found item also gets a HUD marker for a while: a gold rhombus over it with its distance,
 /// which slides to the edge of the screen with an arrow when the item is off-screen or behind the camera, and goes once
-/// the item is picked up. Each sweep costs a chunk of the shared energy (PlayerEnergy), on top of its cooldown, so it
-/// cannot be spammed; without enough energy it does not fire and the HUD shows NO POWER. SONAR BLAST is the short,
-/// bright pulse.
+/// the item is picked up. It also picks up lights in the dark (ScanTarget): blueprint collectibles and angler fish lures
+/// alike, each marked SIGNAL as the sweep reaches it. Each sweep costs a chunk of the shared energy (PlayerEnergy), on top
+/// of its cooldown, so it cannot be spammed; without enough energy it does not fire and the HUD shows NO POWER. SONAR
+/// BLAST is the short, bright pulse, and finds fish.
 /// </summary>
 [DisallowMultipleComponent]
 public class Scanner : MonoBehaviour, IRobotAbility
@@ -110,6 +111,10 @@ public class Scanner : MonoBehaviour, IRobotAbility
         foreach (PickupItem item in FindObjectsByType<PickupItem>(FindObjectsSortMode.None))
             if (item.CanPickUp && !item.IsHeld && item.isActiveAndEnabled && Vector3.Distance(item.transform.position, centre) <= range)
                 waiting.Add(item);
+        var signals = new List<ScanTarget>();
+        foreach (ScanTarget target in ScanTarget.All)
+            if (target.isActiveAndEnabled && Vector3.Distance(target.transform.position, centre) <= range)
+                signals.Add(target);
         GameObject sphere = null;
         MeshRenderer shell = null;
         if (pulseMaterial != null)
@@ -135,6 +140,13 @@ public class Scanner : MonoBehaviour, IRobotAbility
                 StartCoroutine(Glint(waiting[i]));
                 waiting.RemoveAt(i);
             }
+            for (int i = signals.Count - 1; i >= 0; i--)
+            {
+                if (signals[i] == null) { signals.RemoveAt(i); continue; }
+                if (Vector3.Distance(signals[i].transform.position, centre) > radius) continue;
+                signals[i].Scan();
+                signals.RemoveAt(i);
+            }
             if (sphere != null)
             {
                 Color color = sweepColor;
@@ -148,6 +160,8 @@ public class Scanner : MonoBehaviour, IRobotAbility
         }
         foreach (PickupItem item in waiting)
             if (item != null) StartCoroutine(Glint(item));
+        foreach (ScanTarget signal in signals)
+            if (signal != null && signal.isActiveAndEnabled) signal.Scan();
         if (sphere != null)
             Destroy(sphere);
     }

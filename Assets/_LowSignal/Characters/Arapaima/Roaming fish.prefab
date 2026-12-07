@@ -52,6 +52,7 @@ MonoBehaviour:
   route: {fileID: 0}
   loop: 0
   startPoint: 0
+  lurk: 0
   patrolSpeed: 3.5
   investigateSpeed: 6
   chaseSpeed: 10
