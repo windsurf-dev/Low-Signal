@@ -427,8 +427,6 @@ public static class SunkenFreighterValidation
 
     static void Count(string message, string stackTrace, LogType type)
     {
-        // Giannis's seabed terrain data can't be read (see the report); it isn't part of this check.
-        if (message.Contains("Extended seabed.asset")) return;
         if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) errors.Add(message);
     }
 
