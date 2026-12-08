@@ -3546,6 +3546,43 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 45549201}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &46231479
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 46231480}
+  m_Layer: 0
+  m_Name: Wildlife (harmless)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &46231480
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46231479}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 342426171}
+  - {fileID: 1680504593}
+  - {fileID: 57594890}
+  - {fileID: 182173235}
+  - {fileID: 1931506294}
+  - {fileID: 1654694005}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &47004458
 GameObject:
   m_ObjectHideFlags: 0
@@ -3916,6 +3953,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 56024376}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &57594889
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 57594890}
+  - component: {fileID: 57594891}
+  m_Layer: 0
+  m_Name: School of lanternfish 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &57594890
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57594889}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 9.850885, y: 10.310165, z: 10.182813}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 46231480}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &57594891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57594889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 4101178935434668057, guid: f44d58f0dcd9cd942bfb1e7d3c03b1b2, type: 3}
+  count: 18
+  homeRadius: 4.5
+  cruiseSpeed: 1
+  fleeSpeed: 3.4
+  fleeRadius: 4
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1002
 --- !u!1 &59767575
 GameObject:
   m_ObjectHideFlags: 0
@@ -12312,6 +12404,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 181870722}
   m_Mesh: {fileID: 5641060662611101563, guid: f6041d588833569459a87b144ca3cafb, type: 2}
+--- !u!1 &182173234
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 182173235}
+  - component: {fileID: 182173236}
+  m_Layer: 0
+  m_Name: School of lanternfish 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &182173235
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 182173234}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 17.551517, y: 8.990643, z: -12.129622}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 46231480}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &182173236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 182173234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 4101178935434668057, guid: f44d58f0dcd9cd942bfb1e7d3c03b1b2, type: 3}
+  count: 18
+  homeRadius: 4.5
+  cruiseSpeed: 1
+  fleeSpeed: 3.4
+  fleeRadius: 4
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1003
 --- !u!1 &182561822
 GameObject:
   m_ObjectHideFlags: 0
@@ -22980,6 +23127,61 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1272707854}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &342426170
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 342426171}
+  - component: {fileID: 342426172}
+  m_Layer: 0
+  m_Name: School of lanternfish 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &342426171
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 342426170}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -5.802676, y: 12.10607, z: -21.861965}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 46231480}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &342426172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 342426170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 4101178935434668057, guid: f44d58f0dcd9cd942bfb1e7d3c03b1b2, type: 3}
+  count: 18
+  homeRadius: 4.5
+  cruiseSpeed: 1
+  fleeSpeed: 3.4
+  fleeRadius: 4
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1000
 --- !u!1 &342892334
 GameObject:
   m_ObjectHideFlags: 0
@@ -106268,6 +106470,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1653744202}
   m_Mesh: {fileID: 5641060662611101563, guid: f6041d588833569459a87b144ca3cafb, type: 2}
+--- !u!1 &1654694004
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1654694005}
+  - component: {fileID: 1654694006}
+  m_Layer: 0
+  m_Name: School of lanternfish 6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1654694005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654694004}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 6.1833076, y: 9.067183, z: 25.024027}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 46231480}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1654694006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654694004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 4101178935434668057, guid: f44d58f0dcd9cd942bfb1e7d3c03b1b2, type: 3}
+  count: 18
+  homeRadius: 4.5
+  cruiseSpeed: 1
+  fleeSpeed: 3.4
+  fleeRadius: 4
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1005
 --- !u!1 &1659093260
 GameObject:
   m_ObjectHideFlags: 0
@@ -107970,6 +108227,61 @@ Transform:
   - {fileID: 21292193}
   m_Father: {fileID: 165451926}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1680504592
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1680504593}
+  - component: {fileID: 1680504594}
+  m_Layer: 0
+  m_Name: School of lanternfish 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1680504593
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1680504592}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 53.09561, y: 8.610404, z: -28.588816}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 46231480}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1680504594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1680504592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 4101178935434668057, guid: f44d58f0dcd9cd942bfb1e7d3c03b1b2, type: 3}
+  count: 18
+  homeRadius: 4.5
+  cruiseSpeed: 1
+  fleeSpeed: 3.4
+  fleeRadius: 4
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1001
 --- !u!1 &1681139090
 GameObject:
   m_ObjectHideFlags: 0
@@ -126213,6 +126525,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1929470973}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1931506293
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1931506294}
+  - component: {fileID: 1931506295}
+  m_Layer: 0
+  m_Name: School of lanternfish 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1931506294
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1931506293}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -53.26883, y: 44.6897, z: 23.870539}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 46231480}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1931506295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1931506293}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 4101178935434668057, guid: f44d58f0dcd9cd942bfb1e7d3c03b1b2, type: 3}
+  count: 18
+  homeRadius: 4.5
+  cruiseSpeed: 1
+  fleeSpeed: 3.4
+  fleeRadius: 4
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1004
 --- !u!1 &1932632207
 GameObject:
   m_ObjectHideFlags: 0
@@ -145569,3 +145936,4 @@ SceneRoots:
   - {fileID: 1004533776}
   - {fileID: 3465090384426195789}
   - {fileID: 200294487}
+  - {fileID: 46231480}

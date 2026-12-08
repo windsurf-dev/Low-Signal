@@ -21,7 +21,9 @@ using static HudStyle;
 ///  - Chase: once aware, it chases the robot with red eyes, and lunges when close. A bite takes a chunk of energy and
 ///    knocks the robot away (an empty battery means SIGNAL LOST, through PowerFailure); then it swims past, turns and
 ///    comes again. Losing sight of the robot for a few seconds sends it to search where it was last seen, and a robot
-///    that leaves its territory (too far from its route) is let go.
+///    that leaves its territory (too far from its route) is let go. A fish given a `territory` box (the freighter's
+///    hold and engine room) never swims out of it, and ignores a robot outside it, so a robot that leaves the room
+///    is let go at its edge.
 ///  - Search, then Return: it circles the last sighting for a while, then swims back to the nearest route point.
 /// A lurking fish (`lurk`, the angler fish) is an ambush predator instead: it holds still at its post, where it was
 /// placed, facing the way it was placed, and after a hunt swims back there; its territory is measured from the post.
@@ -49,6 +51,10 @@ public class RoamingFish : MonoBehaviour
     [Tooltip("An ambush predator: it holds still where it was placed, facing the way it was placed, rather than following "
         + "a route, and swims back there after a hunt.")]
     public bool lurk;
+    [Tooltip("Optional: the room it keeps to, a box (this object's unit cube: scale and turn it to fit; it needs no "
+        + "collider). It never swims out of it, and pays no attention to a robot outside it: a chase ends at its edge, "
+        + "and it swims back to its route.")]
+    public Transform territory;
 
     [Header("Swimming")]
     [SerializeField, Min(0.1f)] private float patrolSpeed = 3.5f;
@@ -78,8 +84,10 @@ public class RoamingFish : MonoBehaviour
     [Tooltip("How far it sees the robot while the robot's LIGHT is on.")]
     [SerializeField, Min(1f)] private float lightSightRange = 85f;
     [Tooltip("Width of its view ahead, in degrees. Within close range it senses the robot all round.")]
-    [SerializeField, Range(10f, 360f)] private float fieldOfView = 180f;
-    [SerializeField, Min(0f)] private float closeRange = 10f;
+    [SerializeField, Range(10f, 360f)] private float fieldOfView = 90f;
+    [SerializeField, Min(0f)] private float closeRange = 3f;
+    [Tooltip("Shows its view as a faint cone from its eyes (FishSightCone). Never shown for a lurking fish.")]
+    [SerializeField] private bool showSightCone = true;
     [Tooltip("Within this distance of its body it notices the robot at once, even camouflaged: a bump.")]
     [SerializeField, Min(0f)] private float contactRange = 2.2f;
     [Tooltip("How far away it hears a SONAR BLAST ping. Zero makes it deaf.")]
@@ -139,6 +147,7 @@ public class RoamingFish : MonoBehaviour
     private float lastBite = -100f;
     private Vector3 avoidDirection;
     private float avoidUntil;
+    private bool keptIn;
     private FishSwimMotion motion;
 
     private UnderwaterSwimController player;
@@ -159,6 +168,10 @@ public class RoamingFish : MonoBehaviour
     /// <summary>Whether it could see the robot at its last look.</summary>
     public bool SeesRobot => seeing;
     public float SuspicionLevel => suspicion;
+    /// <summary>How far it sees the robot now: further while the robot's LIGHT is on.</summary>
+    public float CurrentSightRange => SightRange;
+    /// <summary>Width of its view ahead, in degrees.</summary>
+    public float FieldOfView => fieldOfView;
     public float HearingRange => hearingRange;
     public Vector3 Head => transform.position + transform.forward * (bodyLength * 0.45f);
     public Vector3 Velocity => heading * speed;
@@ -187,6 +200,7 @@ public class RoamingFish : MonoBehaviour
         // Each fish looks at its own moments, so they don't all think on the same frame.
         senseClock = UnityEngine.Random.value * 0.1f;
         speed = patrolSpeed;
+        if (showSightCone && !lurk && fieldOfView < 360f && GetComponent<FishSightCone>() == null) gameObject.AddComponent<FishSightCone>();
     }
 
     private void OnEnable()
@@ -240,6 +254,9 @@ public class RoamingFish : MonoBehaviour
     private bool PlayerAvailable => player != null && player.isActiveAndEnabled && (power == null || !power.IsDead)
         && !ShallowsCrashIntro.IsPlaying && !GuardianIntroCutscene.IsPlaying;
 
+    /// <summary>The robot is somewhere it hunts: available, and inside its territory if it keeps to one.</summary>
+    private bool RobotInReach => PlayerAvailable && InTerritory(PlayerCentre);
+
     private Vector3 PlayerCentre => playerCollider != null ? playerCollider.bounds.center : player.transform.position;
     private float SightRange => flashlight != null && flashlight.IsOn ? lightSightRange : sightRange;
 
@@ -274,7 +291,7 @@ public class RoamingFish : MonoBehaviour
     {
         distance = float.PositiveInfinity;
         bumped = false;
-        if (!PlayerAvailable) return false;
+        if (!RobotInReach) return false;
         Vector3 target = PlayerCentre, eye = Head;
         distance = Vector3.Distance(eye, target);
         if (DistanceToBody(target) <= contactRange)
@@ -303,14 +320,14 @@ public class RoamingFish : MonoBehaviour
     private bool Hear(out float distance)
     {
         distance = float.PositiveInfinity;
-        if (!hearsMovement || !PlayerAvailable) return false;
+        if (!hearsMovement || !RobotInReach) return false;
         distance = Vector3.Distance(Head, PlayerCentre);
         return distance <= MovementNoise(player, playerBody) * noiseHearing;
     }
 
     private void OnNoise(Vector3 at, float radius)
     {
-        if (!hearsMovement || !PlayerAvailable) return;
+        if (!hearsMovement || !RobotInReach || !InTerritory(at)) return;
         float distance = Vector3.Distance(transform.position, at);
         if (distance > radius * noiseHearing) return;
         lastKnown = at;
@@ -356,7 +373,7 @@ public class RoamingFish : MonoBehaviour
     private void OnPing(SonarPing ping)
     {
         if (ping.Reaches(transform.position)) StartCoroutine(ShowOnSonar(ping.DelayTo(transform.position)));
-        if (IsHunting || hearingRange <= 0f || Vector3.Distance(ping.Origin, transform.position) > hearingRange) return;
+        if (IsHunting || hearingRange <= 0f || Vector3.Distance(ping.Origin, transform.position) > hearingRange || !RobotInReach) return;
         Awareness = Mathf.Max(Awareness, Mathf.Min(0.95f, suspicion + 0.15f));
         Enter(Mood.Investigate);
         goal = ping.Origin;
@@ -373,7 +390,8 @@ public class RoamingFish : MonoBehaviour
 
     private void Think()
     {
-        if (!PlayerAvailable && (IsHunting || State == Mood.Investigate))
+        // Out of reach (gone, or out of its territory): a hunt ends there, and one keeping to a territory stops searching.
+        if (!RobotInReach && (IsHunting || State == Mood.Investigate || (State == Mood.Search && territory != null)))
         {
             GiveUp();
             return;
@@ -482,7 +500,7 @@ public class RoamingFish : MonoBehaviour
     private void Swim(float dt)
     {
         bool hunting = IsHunting;
-        Vector3 target = Goal(out float wantSpeed);
+        Vector3 target = KeepInside(Goal(out float wantSpeed));
         Vector3 desired = target - transform.position;
         desired = desired.sqrMagnitude < 0.01f ? heading : desired.normalized;
 
@@ -547,6 +565,8 @@ public class RoamingFish : MonoBehaviour
                 return goal;
             case Mood.Investigate:
             case Mood.Search:
+                // Something at or past the edge of its territory is looked into from just inside it.
+                goal = KeepInside(goal);
                 bool arrived = Vector3.Distance(position, goal) < 4f;
                 if (arrived && arrivedAt < 0f) arrivedAt = Time.time;
                 if (arrived)
@@ -595,7 +615,7 @@ public class RoamingFish : MonoBehaviour
             }
             return goal;
         }
-        Vector3 point = points[pointIndex] != null ? points[pointIndex].position : transform.position;
+        Vector3 point = points[pointIndex] != null ? KeepInside(points[pointIndex].position) : transform.position;
         if (Vector3.Distance(transform.position, point) > 4f) return point;
         if (State == Mood.Return) State = Mood.Patrol;
         if (points.Length > 1)
@@ -695,7 +715,48 @@ public class RoamingFish : MonoBehaviour
         }
         else
             position += stepBy;
+        // At the edge of its territory it slides along it, as along a wall. One that starts outside swims in freely,
+        // and is kept in from then on.
+        if (territory != null && !keptIn) keptIn = InBody(transform.position);
+        if (territory != null && keptIn && !InBody(position))
+        {
+            Vector3 kept = KeepInside(position), outward = position - kept;
+            position = kept;
+            Vector3 along = Vector3.ProjectOnPlane(heading, outward.normalized);
+            if (outward.sqrMagnitude > 1e-8f && along.sqrMagnitude > 0.01f) heading = along.normalized;
+        }
         transform.position = position;
+    }
+
+    // ---------- Territory ----------
+
+    /// <summary>Whether a point is inside its territory; anywhere is, for a fish without one.</summary>
+    public bool InTerritory(Vector3 point) => territory == null || InBox(territory.InverseTransformPoint(point), Vector3.zero);
+
+    private static bool InBox(Vector3 local, Vector3 inset) =>
+        Mathf.Abs(local.x) <= 0.5f - inset.x && Mathf.Abs(local.y) <= 0.5f - inset.y && Mathf.Abs(local.z) <= 0.5f - inset.z;
+
+    // Where its centre may go so its whole body stays inside, in the box's own units: half its length in from each
+    // side (its head reaches the side), and in from the top and bottom by as much as its head rises or dips.
+    private Vector3 BodyInset()
+    {
+        Vector3 size = territory.lossyScale;
+        float across = bodyLength * 0.5f, up = bodyLength * 0.3f + bodyRadius;
+        return new Vector3(Mathf.Min(0.45f, across / Mathf.Max(0.01f, Mathf.Abs(size.x))), Mathf.Min(0.45f, up / Mathf.Max(0.01f, Mathf.Abs(size.y))),
+            Mathf.Min(0.45f, across / Mathf.Max(0.01f, Mathf.Abs(size.z))));
+    }
+
+    private bool InBody(Vector3 point) => territory == null || InBox(territory.InverseTransformPoint(point), BodyInset());
+
+    /// <summary>The nearest point to the given one that its centre may reach inside its territory.</summary>
+    private Vector3 KeepInside(Vector3 point)
+    {
+        if (territory == null) return point;
+        Vector3 inset = BodyInset(), local = territory.InverseTransformPoint(point);
+        local.x = Mathf.Clamp(local.x, inset.x - 0.5f, 0.5f - inset.x);
+        local.y = Mathf.Clamp(local.y, inset.y - 0.5f, 0.5f - inset.y);
+        local.z = Mathf.Clamp(local.z, inset.z - 0.5f, 0.5f - inset.z);
+        return territory.TransformPoint(local);
     }
 
     private bool Sweep(Vector3 position, Vector3 half, Vector3 direction, float distance, out RaycastHit nearest)
@@ -723,6 +784,13 @@ public class RoamingFish : MonoBehaviour
     {
         Gizmos.color = new Color(1f, 0.5f, 0.2f, 0.6f);
         Gizmos.DrawWireSphere(transform.position, sightRange);
+        if (territory != null)
+        {
+            Gizmos.color = new Color(0.3f, 0.9f, 1f, 0.6f);
+            Gizmos.matrix = territory.localToWorldMatrix;
+            Gizmos.DrawWireCube(Vector3.zero, Vector3.one);
+            Gizmos.matrix = Matrix4x4.identity;
+        }
         if (route == null || route.childCount == 0) return;
         Gizmos.color = Color.red;
         for (int i = 0; i < route.childCount; i++)

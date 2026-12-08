@@ -211,6 +211,7 @@ public class BlueprintTracker : MonoBehaviour
         if (countText.text != count) countText.text = count;
         string line = Total > 0 && Collected >= Total ? completeText : objective;
         if (objectiveText.text != line) objectiveText.text = line;
+        if (Total > 0) ObjectiveAlert.Report(this, line);
         for (int i = 0; i < gems.Length; i++)
         {
             bool have = i < Collected;

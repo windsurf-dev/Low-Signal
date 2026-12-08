@@ -13,17 +13,19 @@ using UnityEngine;
 /// DeepReachHullRepair), since it hides some of their pieces (the solid deckhouse, the stern deck) and builds over them.
 ///
 /// The route, all in the stern half of the wreck:
-///  1. Crash site: where the cave opens into the basin. Checkpoint 1 and a recharge station.
+///  1. Crash site: where the cave opens into the basin. Checkpoint 1 and a recharge station; the internal system scans
+///     the wreck and says what it found (FreighterObjectives).
 ///  2. Cargo hold (the stern's forward hold, under the open hatch): rows of containers, one of them (code A) found with
-///     the SCANNER; a fish patrols from here through the break into the bow's holds. A recharge station.
+///     the SCANNER; a fish patrols the hold, and never leaves it. A recharge station.
 ///  3. Crew quarters (the hollowed lower deckhouse, door on its forward face): three light boxes to charge with the LIGHT
 ///     in the order painted beside them (1, 2 and 3 stripes); the right order opens the locker with code B.
 ///  4. Back down to the cargo hold: checkpoint 2 at the engine room door.
-///  5. Engine room (aft, below deck): a blackout zone (the LIGHT goes out), a fish patrolling round the engine, the
+///  5. Engine room (aft, below deck): dark, lit by emergency lamps (the LIGHT works), a fish patrolling round the engine, the
 ///     access panel for the captain's door, and a cracked vent grate (BOOST through it).
 ///  6. Vents: up a shaft into a maze of ducts in the upper deckhouse, and up again.
 ///  7. The captain's door, in the wheelhouse: checkpoint 3 in front of it; it opens once the code is entered.
-///  8. Captain's deck (the bridge): the quest piece, then BOOST out through the cracked front window to the level exit.
+///  8. Captain's deck (the bridge): the Artifact, then BOOST out through the cracked front window to the level exit,
+///     where a cutscene (ExitCutscene) sends the robot off toward the Underwater City and fades to it.
 /// All positions are in the stern's own space (it's scaled 1.5 by the wreck); its deck is at y 9.8-10.4, keel floor y 1.
 /// </summary>
 public static class SunkenFreighterBuilder
@@ -67,12 +69,14 @@ public static class SunkenFreighterBuilder
     static Material hull, rust, silt, pale, glass, steel, green;
     static Material beaconGlow, faceGlow, paint, tabletGlow, crackedGlass, crackLines, emergencyLens, relicGlow, screenGlow, cabin;
     static Transform stern, bow;
+    static GameObject exitObject;
 
     [MenuItem("Low Signal/Level 2/Build Sunken Freighter level")]
     public static void Build()
     {
         Directory.CreateDirectory(Folder + "/Materials");
         Directory.CreateDirectory(Folder + "/Meshes");
+        Directory.CreateDirectory(Folder + "/Collision");
         AssetDatabase.Refresh();
         AddBoostToPlayerPrefab();
 
@@ -112,8 +116,10 @@ public static class SunkenFreighterBuilder
         CrashSite(scene, level);
         Fish(level);
         SetUpPlayer(scene);
+        ThickenWalls(ship);
 
         Physics.SyncTransforms();
+        CityHeading(exitObject);
         Validate(interior);
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(scene);
@@ -267,7 +273,7 @@ public static class SunkenFreighterBuilder
         foreach (var p in new[] { V(-34.5f, 8.8f, -5f), V(-47f, 9.2f, 7f), V(-62f, 8f, 5f) })
         {
             Block("Emergency lamp lens", engine, p + V(-0.2f, 0.25f, -0.2f), p + V(0.2f, 0.45f, 0.2f), emergencyLens, false);
-            Lamp("Emergency lamp", engine, p, new Color(1f, 0.18f, 0.12f), 1.2f, 8f);
+            Lamp("Emergency lamp", engine, p, new Color(1f, 0.18f, 0.12f), 0.6f, 6f);
         }
         var rumble = Group("Engine room rumble", engine, V(-47f, 4f, 0f)).gameObject.AddComponent<SoundEmitter>();
         Set(rumble, ("sound", SoundId.EngineRoomRumble), ("volume", 1f));
@@ -279,7 +285,11 @@ public static class SunkenFreighterBuilder
             AddBox(zone, V(x0, 1f, -0.65f * width), V(x1, 4f, 0.65f * width));
             AddBox(zone, V(x0, 4f, -0.85f * width), V(x1, 9.8f, 0.85f * width));
         }
-        zone.AddComponent<BlackoutZone>();
+        // Dark, but the LIGHT works: it shows the way, and the fish further off.
+        Set(zone.AddComponent<BlackoutZone>(), ("lightOut", false));
+        // Coming down here before the whole code is known (crew quarters skipped, say) says what to do first.
+        Set(zone.AddComponent<AreaWarning>(), ("areaName", "The engine room"),
+            ("requiredFlags", new[] { FreighterFlags.FragmentA, FreighterFlags.FragmentB }));
     }
 
     static void VentMaze(Transform interior)
@@ -321,6 +331,10 @@ public static class SunkenFreighterBuilder
             }
         // A faint glow comes down the way out.
         Lamp("Light from above", vents, MazeCell(1, 5) + V(0f, 1.6f, 0f), new Color(0.45f, 0.7f, 0.85f), 0.6f, 6f);
+        // The maze leads only to the captain's door, so getting in before the code is entered says what to do first.
+        var early = Group("Too early warning", vents, Vector3.zero).gameObject;
+        AddBox(early, V(MazeX0, MazeFloor, MazeZ0), V(MazeX1, MazeTop, MazeZ1));
+        Set(early.AddComponent<AreaWarning>(), ("areaName", "The vents"), ("requiredFlags", new[] { FreighterFlags.DoorUnlocked }));
     }
 
     static void Wheelhouse(Transform interior)
@@ -354,16 +368,16 @@ public static class SunkenFreighterBuilder
         Block("Captain's chair", deck, V(-49f, 22.7f, 3f), V(-48f, 23.4f, 4f), cabin);
         Block("Chair back", deck, V(-49.1f, 23.4f, 3f), V(-48.9f, 24.4f, 4f), cabin);
         Lamp("Bridge light", deck, V(-47f, 26.8f, 0f), new Color(0.45f, 0.65f, 0.8f), 1.2f, 12f);
-        var piece = Group("Quest piece", deck, V(-46f, 22.7f, 0f));
+        var piece = Group("Artifact", deck, V(-46f, 22.7f, 0f));
         Cube("Pedestal", piece, V(0f, 0.6f, 0f), V(0.9f, 1.2f, 0.9f), steel);
         var relic = Group("Relic", piece, V(0f, 1.75f, 0f));
         Cube("Relic core", relic, Vector3.zero, V(0.42f, 0.42f, 0.42f), relicGlow, false, false).transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
         Cube("Relic band", relic, Vector3.zero, V(0.7f, 0.06f, 0.7f), paint, false, false);
         var relicLight = Lamp("Relic glow", piece, V(0f, 1.8f, 0f), new Color(0.5f, 0.95f, 1f), 3f, 6f);
         var quest = piece.gameObject.AddComponent<QuestPiece>();
-        Set(quest, ("visual", relic.gameObject), ("glow", relicLight), ("reach", 4f), ("focusOffset", V(0f, 1.75f, 0f)));
+        Set(quest, ("itemName", "ARTIFACT"), ("visual", relic.gameObject), ("glow", relicLight), ("reach", 4f), ("focusOffset", V(0f, 1.75f, 0f)));
 
-        // The cracked front window: only gives way once the quest piece is taken, so it can't be smashed in from outside.
+        // The cracked front window: only gives way once the Artifact is taken, so it can't be smashed in from outside.
         var window = Group("Cracked bridge window", deck, V(-40.1f, 25.3f, 0f));
         Cube("Glass", window, Vector3.zero, V(0.4f, 2.1f, 2.6f), crackedGlass, true, false);
         Cube("Crack", window, V(-0.21f, 0.2f, 0.3f), V(0.02f, 1.7f, 0.04f), crackLines, false, false).transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
@@ -372,12 +386,40 @@ public static class SunkenFreighterBuilder
         var windowBreak = window.gameObject.AddComponent<Breakpoint>();
         Set(windowBreak, ("id", "bridge-window"), ("glass", true), ("debrisMaterial", crackedGlass), ("requiredFlag", FreighterFlags.QuestPiece));
 
-        // Out through the window: the way on.
+        // Out through the window: the way on, with the cutscene that sends the robot off to the city (its heading is
+        // placed once the whole wreck is built: CityHeading).
         var exit = Group("Level exit - to the Underwater City", deck, V(-38.4f, 25.3f, 0f)).gameObject;
         AddBox(exit, V(-1.3f, -1.7f, -2.5f), V(1.3f, 1.7f, 2.5f));
         var levelExit = exit.AddComponent<LevelExit>();
         Set(levelExit, ("destinationScene", "UnderwaterCity"), ("requiredFlag", FreighterFlags.QuestPiece),
-            ("missingTitle", "NOT YET"), ("missingDetail", "Recover the quest piece from the captain's deck first"));
+            ("missingTitle", "NOT YET"), ("missingDetail", "Recover the Artifact from the captain's deck first"));
+        exit.AddComponent<ExitCutscene>();
+        exitObject = exit;
+    }
+
+    /// <summary>
+    /// Where the exit cutscene sends the robot: the first of a fan of ways from the bridge window (straight on and down,
+    /// then turning out to either side) with 70 m of open water for a robot-sized sphere, which is more than it swims
+    /// before the screen has gone black.
+    /// </summary>
+    static void CityHeading(GameObject exit)
+    {
+        Vector3 from = exit.GetComponent<Collider>().bounds.center;
+        const float reach = 70f;
+        foreach (float pitch in new[] { -15f, -25f, -5f })
+        foreach (float yaw in new[] { 0f, 25f, -25f, 50f, -50f, 80f, -80f })
+        {
+            float p = pitch * Mathf.Deg2Rad, y = yaw * Mathf.Deg2Rad;
+            Vector3 way = stern.TransformDirection(new Vector3(Mathf.Cos(p) * Mathf.Cos(y), Mathf.Sin(p), Mathf.Cos(p) * Mathf.Sin(y))).normalized;
+            if (Physics.SphereCast(from, 1f, way, out _, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
+            var marker = new GameObject("Heading - the Underwater City").transform;
+            marker.SetParent(exit.transform, false);
+            marker.position = from + way * reach;
+            Set(exit.GetComponent<ExitCutscene>(), ("heading", marker));
+            Debug.Log($"SUNKEN_FREIGHTER: the exit cutscene heads {pitch:0}° down and {yaw:0}° round from straight ahead, clear for {reach:0} m.");
+            return;
+        }
+        throw new Exception("No open water ahead of the bridge window for the exit cutscene's swim");
     }
 
     static void CrashSite(UnityEngine.SceneManagement.Scene scene, Transform level)
@@ -404,14 +446,28 @@ public static class SunkenFreighterBuilder
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(FishPrefab);
         if (prefab == null) throw new Exception("Fish prefab missing: " + FishPrefab);
-        // Cargo hold: up and down the hold, through the break and along the bow's holds.
-        var hold = Route(level, "Cargo hold fish route", stern.TransformPoint(V(-27f, 6f, 0f)), stern.TransformPoint(V(-12f, 6.5f, 0f)),
-            stern.TransformPoint(V(-3f, 6.5f, 1f)), bow.TransformPoint(V(12f, 6f, 0f)), bow.TransformPoint(V(38f, 6f, 0f)));
-        PlaceFish(prefab, level, "Cargo hold fish", hold, false, 3, 0.6f);
+        // Each keeps to its own room: neither follows the robot out (up through the hatch, through the engine room door or
+        // out of the break), and each ignores it once it's out.
+        // Cargo hold: round the hold over the containers, from the engine room bulkhead to the break.
+        var holdRoom = Room(level, "Cargo hold fish territory", V(-32f, -0.5f, -14f), V(-8.5f, 9.8f, 14f));
+        var hold = Route(level, "Cargo hold fish route", stern.TransformPoint(V(-28.5f, 6.8f, -4f)), stern.TransformPoint(V(-12f, 6.8f, -4f)),
+            stern.TransformPoint(V(-12f, 6.8f, 4f)), stern.TransformPoint(V(-28.5f, 6.8f, 4f)));
+        PlaceFish(prefab, level, "Cargo hold fish", hold, holdRoom, true, 0, 0.6f);
         // Engine room: round the engine, both sides; it hears more than it sees in the dark.
+        var engineRoom = Room(level, "Engine room fish territory", V(-66f, -0.5f, -14f), V(-32.3f, 9.8f, 14f));
         var engine = Route(level, "Engine room fish route", stern.TransformPoint(V(-35.5f, 5f, -7f)), stern.TransformPoint(V(-62f, 5f, -7f)),
             stern.TransformPoint(V(-62.5f, 5f, 6.5f)), stern.TransformPoint(V(-35.5f, 5f, 7f)));
-        PlaceFish(prefab, level, "Engine room fish", engine, true, 2, 1f);
+        PlaceFish(prefab, level, "Engine room fish", engine, engineRoom, true, 2, 1f);
+    }
+
+    /// <summary>A fish's territory: a box between two corners in the stern's space, with no collider (RoamingFish.territory).</summary>
+    static Transform Room(Transform level, string name, Vector3 min, Vector3 max)
+    {
+        var box = new GameObject(name).transform;
+        box.SetParent(level, false);
+        box.SetPositionAndRotation(stern.TransformPoint((min + max) * 0.5f), stern.rotation);
+        box.localScale = Vector3.Scale(max - min, stern.lossyScale);
+        return box;
     }
 
     static Transform Route(Transform level, string name, params Vector3[] points)
@@ -427,7 +483,7 @@ public static class SunkenFreighterBuilder
         return route;
     }
 
-    static void PlaceFish(GameObject prefab, Transform level, string name, Transform route, bool loop, int start, float hearing)
+    static void PlaceFish(GameObject prefab, Transform level, string name, Transform route, Transform territory, bool loop, int start, float hearing)
     {
         var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, level.gameObject.scene);
         go.name = name;
@@ -436,13 +492,14 @@ public static class SunkenFreighterBuilder
         go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Vector3.ProjectOnPlane(next - at, Vector3.up).normalized, Vector3.up));
         var fish = go.GetComponent<RoamingFish>();
         fish.route = route;
+        fish.territory = territory;
         fish.loop = loop;
         fish.startPoint = (start + 1) % route.childCount;
         fish.hearsMovement = true;
         fish.lurk = false;
         // Close quarters in the dark: short sight, sharp ears, and it gives up once the robot is well away.
         Set(fish, ("patrolSpeed", 3f), ("investigateSpeed", 5f), ("chaseSpeed", 8.5f), ("lungeSpeed", 15f), ("sightRange", 7f),
-            ("lightSightRange", 20f), ("closeRange", 4f), ("fieldOfView", 150f), ("hearingRange", 35f), ("noiseHearing", hearing),
+            ("lightSightRange", 20f), ("closeRange", 3f), ("fieldOfView", 90f), ("hearingRange", 35f), ("noiseHearing", hearing),
             ("leashDistance", 40f), ("clearance", 1.6f), ("huntingClearance", 0.8f), ("biteEnergy", 30f), ("separation", 6f));
         EditorUtility.SetDirty(fish);
     }
@@ -595,6 +652,77 @@ public static class SunkenFreighterBuilder
             ("glows", new UnityEngine.Object[] { cap.GetComponent<Renderer>() }));
     }
 
+    // ---------- Collision ----------
+
+    /// <summary>
+    /// The wreck's plating is single-sided: each hull panel is one quad facing one way, so from the side it faces away
+    /// from, casts (a fish looking ahead) pass straight through it and contacts push the robot out through it. Every
+    /// open mesh collider on the ship gets a collision-only copy of its mesh with a second, reversed layer of every
+    /// triangle a short way behind it, so each surface is solid from both sides. What's drawn doesn't change.
+    /// </summary>
+    static void ThickenWalls(Transform ship)
+    {
+        int count = 0;
+        foreach (var collider in ship.GetComponentsInChildren<MeshCollider>(true))
+        {
+            if (collider.convex) continue;
+            var filter = collider.GetComponent<MeshFilter>();
+            Mesh source = filter != null && filter.sharedMesh != null ? filter.sharedMesh : collider.sharedMesh;
+            if (source == null || source.name.EndsWith(" (collision)")) continue;
+            if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out string guid, out long localId))
+                throw new Exception("'" + Path(collider.transform) + "' collides with a mesh that isn't saved as an asset.");
+            Vector3 scaleOf = collider.transform.lossyScale;
+            float thickness = WallThickness / Mathf.Max(0.01f, (Mathf.Abs(scaleOf.x) + Mathf.Abs(scaleOf.y) + Mathf.Abs(scaleOf.z)) / 3f);
+            string name = new string(source.name.Select(c => char.IsLetterOrDigit(c) ? c : '_').ToArray());
+            string path = $"{Folder}/Collision/{name}-{guid.Substring(0, 8)}-{localId & 0xffffff:x}-{Mathf.RoundToInt(thickness * 1000f)}.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null) { mesh = new Mesh(); AssetDatabase.CreateAsset(mesh, path); }
+            Thicken(source, thickness, mesh);
+            EditorUtility.SetDirty(mesh);
+            collider.sharedMesh = null;
+            collider.sharedMesh = mesh;
+            count++;
+        }
+        Debug.Log("SUNKEN_FREIGHTER: " + count + " wreck mesh colliders made solid from both sides.");
+    }
+
+    /// <summary>World thickness of the reversed layer behind each wall, in metres.</summary>
+    const float WallThickness = 0.2f;
+
+    static void Thicken(Mesh source, float thickness, Mesh into)
+    {
+        Vector3[] v = source.vertices;
+        var vertices = new List<Vector3>(v);
+        var triangles = new List<int>();
+        for (int sub = 0; sub < source.subMeshCount; sub++)
+        {
+            int[] t = source.GetTriangles(sub);
+            triangles.AddRange(t);
+            for (int i = 0; i + 2 < t.Length; i += 3)
+            {
+                Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
+                Vector3 n = Vector3.Cross(b - a, c - a);
+                if (n.sqrMagnitude < 1e-12f) continue;
+                Vector3 back = -n.normalized * thickness;
+                int k = vertices.Count;
+                // Behind the face, wound the other way, so it faces out of the back of the wall.
+                vertices.Add(a + back);
+                vertices.Add(c + back);
+                vertices.Add(b + back);
+                triangles.Add(k);
+                triangles.Add(k + 1);
+                triangles.Add(k + 2);
+            }
+        }
+        into.Clear();
+        into.name = source.name + " (collision)";
+        into.indexFormat = vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+        into.SetVertices(vertices);
+        into.SetTriangles(triangles, 0);
+        into.RecalculateNormals();
+        into.RecalculateBounds();
+    }
+
     // ---------- Checks ----------
 
     /// <summary>Sweeps a robot-sized sphere along the whole route inside the wreck, breakable walls and doors aside.</summary>
@@ -618,8 +746,51 @@ public static class SunkenFreighterBuilder
         maze.Add(V(top.x, 24f, top.z));
         maze.AddRange(new[] { V(-57.3f, 24.2f, 0f), V(-52f, 24.2f, 0f), V(-46f, 25.6f, -2f), V(-41.2f, 25.3f, 0f), V(-38f, 25.3f, 0f) });
         Sweep(maze, "vents to the bridge");
+        Contained();
         Debug.Log("SUNKEN_FREIGHTER: robot-sized sweeps clear through the hold, crew quarters, engine room, " + MazePath.Length + " maze cells, vestibule and bridge.");
     }
+
+    /// <summary>
+    /// Robot-sized casts from inside the hold, engine room and crew quarters out toward both sides of the ship must all
+    /// stop inside the ship's outline: none may slip through the plating and carry on into the sea beyond.
+    /// </summary>
+    static void Contained()
+    {
+        // Each probe: where it starts (stern space) and how far out to the side a wall must have stopped it.
+        float Hull(Vector3 p) => HullHalfWidth(p.x, p.y) + 0.6f;
+        float CrewSide(Vector3 p) => p.z > 1f ? 11.6f : 9.6f;
+        var probes = new (string room, Vector3 at, Func<Vector3, float> limit)[]
+        {
+            ("cargo hold", V(-12f, 5f, 0f), Hull), ("cargo hold", V(-30f, 3f, 0f), Hull),
+            ("engine room", V(-36f, 6f, 0f), Hull), ("engine room", V(-56f, 7f, 4f), Hull),
+            ("crew quarters", V(-44f, 14.5f, 1f), CrewSide), ("crew quarters", V(-53f, 14.5f, 1f), CrewSide),
+        };
+        // Out to the sides: not up through the hold's open hatch, nor forward out of the break.
+        int casts = 0;
+        foreach (var (room, local, limit) in probes)
+        {
+            Vector3 from = stern.TransformPoint(local);
+            foreach (float side in new[] { -1f, 1f })
+                foreach (float angle in new[] { -12f, 0f, 12f })
+                    foreach (float tilt in new[] { -15f, 0f, 5f })
+                    {
+                        Vector3 localDirection = Quaternion.Euler(-tilt * side, angle, 0f) * new Vector3(0f, 0f, side);
+                        Vector3 direction = stern.TransformDirection(localDirection).normalized;
+                        casts++;
+                        string where = $"From the {room} at {local} (stern space), a robot-sized cast toward {(side > 0 ? "starboard" : "port")} ({angle} degrees round, {tilt} up)";
+                        if (!Physics.SphereCast(from, 0.5f, direction, out var hit, 80f, ~0, QueryTriggerInteraction.Ignore))
+                            throw new Exception(where + " passes out of the ship without touching anything.");
+                        Vector3 stop = stern.InverseTransformPoint(hit.point);
+                        if (Mathf.Abs(stop.z) > limit(stop))
+                            throw new Exception(where + $" passes through the ship's side and stops on '{Path(hit.collider.transform)}' at {stop} (stern space).");
+                    }
+        }
+        Debug.Log("SUNKEN_FREIGHTER: " + casts + " robot-sized casts from inside the hold, engine room and crew quarters all stop at the ship's sides.");
+    }
+
+    /// <summary>The stern hull's half-width at a station and height, in stern space (as the engine room bulkhead follows it).</summary>
+    static float HullHalfWidth(float x, float y) =>
+        (y <= 4f ? Mathf.Lerp(0.65f, 0.85f, (y - 1f) / 3f) : Mathf.Lerp(0.85f, 1f, (y - 4f) / 6.4f)) * DeckWidth(x);
 
     static void Sweep(List<Vector3> local, string label)
     {
@@ -868,6 +1039,10 @@ public static class SunkenFreighterBuilder
                 case bool b: p.boolValue = b; break;
                 case int i: p.intValue = i; break;
                 case string s: p.stringValue = s; break;
+                case string[] texts:
+                    p.arraySize = texts.Length;
+                    for (int k = 0; k < texts.Length; k++) p.GetArrayElementAtIndex(k).stringValue = texts[k];
+                    break;
                 case Color c: p.colorValue = c; break;
                 case Vector3 v: p.vector3Value = v; break;
                 case Enum e: p.intValue = Convert.ToInt32(e); break;

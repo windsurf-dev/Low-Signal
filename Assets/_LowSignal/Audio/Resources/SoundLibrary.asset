@@ -74,7 +74,7 @@ MonoBehaviour:
   - id: 7
     clips:
     - {fileID: 8300000, guid: 749b5fa469fccb24c9090d38cad614a8, type: 3}
-    volume: 0.8
+    volume: 0.5
     pitch: {x: 1, y: 1}
     category: 1
     spatial: 0
@@ -83,7 +83,7 @@ MonoBehaviour:
   - id: 8
     clips:
     - {fileID: 8300000, guid: f00313ddd6ecb2d4fb79ed4bd37331a9, type: 3}
-    volume: 0.6
+    volume: 0.35
     pitch: {x: 1, y: 1}
     category: 1
     spatial: 0
@@ -92,7 +92,7 @@ MonoBehaviour:
   - id: 9
     clips:
     - {fileID: 8300000, guid: 4354b05180e75814da738d09555a1efe, type: 3}
-    volume: 0.5
+    volume: 0.3
     pitch: {x: 1, y: 1}
     category: 0
     spatial: 0
@@ -101,7 +101,7 @@ MonoBehaviour:
   - id: 10
     clips:
     - {fileID: 8300000, guid: 03495737f605f614da0e836f18656940, type: 3}
-    volume: 0.6
+    volume: 0.4
     pitch: {x: 1, y: 1}
     category: 1
     spatial: 0
@@ -110,7 +110,7 @@ MonoBehaviour:
   - id: 11
     clips:
     - {fileID: 8300000, guid: 912d5014d42f76149b3d67126e57a5d5, type: 3}
-    volume: 0.55
+    volume: 0.35
     pitch: {x: 1, y: 1}
     category: 1
     spatial: 0
@@ -119,7 +119,7 @@ MonoBehaviour:
   - id: 12
     clips:
     - {fileID: 8300000, guid: b7d0554655110684791f7a4b998f53c9, type: 3}
-    volume: 0.8
+    volume: 0.55
     pitch: {x: 0.95, y: 1.05}
     category: 1
     spatial: 0
@@ -128,7 +128,7 @@ MonoBehaviour:
   - id: 13
     clips:
     - {fileID: 8300000, guid: 812cae04dce6dcf4ab04f2ead1b460af, type: 3}
-    volume: 0.5
+    volume: 0.3
     pitch: {x: 1, y: 1}
     category: 1
     spatial: 0
@@ -137,7 +137,7 @@ MonoBehaviour:
   - id: 14
     clips:
     - {fileID: 8300000, guid: 38b0c9e69eba6174a9166a2f05cbf652, type: 3}
-    volume: 0.45
+    volume: 0.28
     pitch: {x: 1, y: 1}
     category: 1
     spatial: 0
@@ -496,6 +496,87 @@ MonoBehaviour:
     volume: 0.35
     pitch: {x: 1, y: 1}
     category: 2
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
+  - id: 52
+    clips:
+    - {fileID: 8300000, guid: c82257abcd456b64aa328118656efcbe, type: 3}
+    volume: 0.6
+    pitch: {x: 1, y: 1}
+    category: 0
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
+  - id: 53
+    clips:
+    - {fileID: 8300000, guid: 9c26e0fe56ce91144add15bec61a4f80, type: 3}
+    volume: 0.5
+    pitch: {x: 1, y: 1}
+    category: 0
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
+  - id: 54
+    clips:
+    - {fileID: 8300000, guid: 24b41435d34747646a5c5e99bdffad02, type: 3}
+    volume: 0.45
+    pitch: {x: 1, y: 1}
+    category: 0
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
+  - id: 55
+    clips:
+    - {fileID: 8300000, guid: 4f59e8afb45708a4cb1072b7510912fd, type: 3}
+    volume: 0.95
+    pitch: {x: 1, y: 1}
+    category: 1
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
+  - id: 56
+    clips:
+    - {fileID: 8300000, guid: fed324a7da06b1a4790c316c49f4fc23, type: 3}
+    volume: 0.9
+    pitch: {x: 0.9, y: 1.05}
+    category: 2
+    spatial: 1
+    maxDistance: 150
+    muffled: 1
+  - id: 57
+    clips:
+    - {fileID: 8300000, guid: 0707dceb18c700f4d8df2121fac2cabb, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    category: 1
+    spatial: 0
+    maxDistance: 40
+    muffled: 1
+  - id: 58
+    clips:
+    - {fileID: 8300000, guid: a050afc237b473c469626c7bab239653, type: 3}
+    volume: 1
+    pitch: {x: 1, y: 1}
+    category: 1
+    spatial: 0
+    maxDistance: 40
+    muffled: 1
+  - id: 59
+    clips:
+    - {fileID: 8300000, guid: 2becb4b5f806e52488a527213e787fd9, type: 3}
+    volume: 0.95
+    pitch: {x: 1, y: 1}
+    category: 1
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
+  - id: 60
+    clips:
+    - {fileID: 8300000, guid: 1922ecb904e2c9440bbb0b9087698f1e, type: 3}
+    volume: 0.95
+    pitch: {x: 1, y: 1}
+    category: 1
     spatial: 0
     maxDistance: 40
     muffled: 0

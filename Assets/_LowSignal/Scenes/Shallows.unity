@@ -435,6 +435,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3795499}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1001 &3873689
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 1106217790576911792, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -28.79779
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 15.263905
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -34.05277
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6217938106273293439, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+--- !u!4 &3873690 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+  m_PrefabInstance: {fileID: 3873689}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &5339301
 GameObject:
   m_ObjectHideFlags: 0
@@ -21433,6 +21499,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 214887239}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1001 &217397507
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 1106217790576911792, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -13.2627735
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 10.508976
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -5.2969346
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.06975648
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9975641
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6217938106273293439, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+--- !u!4 &217397508 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+  m_PrefabInstance: {fileID: 217397507}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &218808341
 GameObject:
   m_ObjectHideFlags: 0
@@ -21703,6 +21835,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 222401076}
   m_Mesh: {fileID: 4300000, guid: 848f32d47512ea94ca558ca47ae6df3a, type: 2}
+--- !u!1001 &222742343
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 3590064686929065014, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.6138033
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 15.859257
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -13.540295
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.46174866
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.8870108
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6958594453292680383, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 6
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+--- !u!4 &222742344 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+  m_PrefabInstance: {fileID: 222742343}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &225133056
 GameObject:
   m_ObjectHideFlags: 0
@@ -25614,6 +25812,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 256097909}
   m_Mesh: {fileID: 4300000, guid: 848f32d47512ea94ca558ca47ae6df3a, type: 2}
+--- !u!1 &256152648
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 256152649}
+  - component: {fileID: 256152650}
+  m_Layer: 0
+  m_Name: School of sardines 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &256152649
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256152648}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 26.527233, y: 11.296669, z: -45.060684}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1718624931}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &256152650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256152648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 6312914764163369520, guid: d81fa98ee4a1cfc4c8e48e36cfa8eddb, type: 3}
+  count: 26
+  homeRadius: 5
+  cruiseSpeed: 1.5
+  fleeSpeed: 5.1000004
+  fleeRadius: 5.5
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1000
 --- !u!1 &257281919
 GameObject:
   m_ObjectHideFlags: 0
@@ -39320,6 +39573,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
   itemId: shallows_guardian_treasure
+  displayName: 
+  icon: {fileID: 0}
   canPickUp: 1
   onPickedUp:
     m_PersistentCalls:
@@ -46613,6 +46868,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 509023704}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1001 &509907835
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 3590064686929065014, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -38.438675
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 17.713644
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -37.421436
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.6819984
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7313537
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6958594453292680383, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 3
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+--- !u!4 &509907836 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+  m_PrefabInstance: {fileID: 509907835}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &511909798
 GameObject:
   m_ObjectHideFlags: 0
@@ -50010,6 +50331,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 536993790}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1001 &537449640
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 1106217790576911792, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5.800088
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 17.249311
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -20.409489
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.3338069
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9426415
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6217938106273293439, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 4
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+--- !u!4 &537449641 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+  m_PrefabInstance: {fileID: 537449640}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &540198095
 GameObject:
   m_ObjectHideFlags: 0
@@ -57948,6 +58335,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 631337514}
   m_Mesh: {fileID: 4300000, guid: 848f32d47512ea94ca558ca47ae6df3a, type: 2}
+--- !u!1001 &631444239
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 1106217790576911792, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4.4673705
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 11.32556
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 9.301781
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9170601
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.39874908
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6217938106273293439, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+--- !u!4 &631444240 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+  m_PrefabInstance: {fileID: 631444239}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &631784117
 GameObject:
   m_ObjectHideFlags: 0
@@ -69265,6 +69718,61 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 37.96999, z: 5.1238422}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &781791108
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 781791109}
+  - component: {fileID: 781791110}
+  m_Layer: 0
+  m_Name: School of sardines 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &781791109
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 781791108}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.4570198, y: 11.505175, z: -39.88816}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1718624931}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &781791110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 781791108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 6312914764163369520, guid: d81fa98ee4a1cfc4c8e48e36cfa8eddb, type: 3}
+  count: 26
+  homeRadius: 5
+  cruiseSpeed: 1.5
+  fleeSpeed: 5.1000004
+  fleeRadius: 5.5
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1002
 --- !u!1 &782442342
 GameObject:
   m_ObjectHideFlags: 0
@@ -71427,6 +71935,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
   itemId: shallows_guardian_treasure
+  displayName: 
+  icon: {fileID: 0}
   canPickUp: 1
   onPickedUp:
     m_PersistentCalls:
@@ -75320,6 +75830,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 845809320}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1001 &847783083
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 1106217790576911792, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 14.349337
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 12.796587
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -6.553427
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.85264015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.5224986
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6217938106273293439, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 10
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+--- !u!4 &847783084 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+  m_PrefabInstance: {fileID: 847783083}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &850346541
 GameObject:
   m_ObjectHideFlags: 0
@@ -85053,6 +85629,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 957123995}
   m_Mesh: {fileID: 4300000, guid: 848f32d47512ea94ca558ca47ae6df3a, type: 2}
+--- !u!1 &957151682
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 957151683}
+  - component: {fileID: 957151684}
+  m_Layer: 0
+  m_Name: School of sardines 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &957151683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957151682}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -56.968857, y: 13.160139, z: -43.837273}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1718624931}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &957151684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957151682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 6312914764163369520, guid: d81fa98ee4a1cfc4c8e48e36cfa8eddb, type: 3}
+  count: 26
+  homeRadius: 5
+  cruiseSpeed: 1.5
+  fleeSpeed: 5.1000004
+  fleeRadius: 5.5
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1004
 --- !u!1 &957511964
 GameObject:
   m_ObjectHideFlags: 0
@@ -85143,6 +85774,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 957511964}
   m_Mesh: {fileID: 4300000, guid: 848f32d47512ea94ca558ca47ae6df3a, type: 2}
+--- !u!1001 &957621591
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 3590064686929065014, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4.9076147
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 14.067461
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -4.025965
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.19936776
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.9799248
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6958594453292680383, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 12
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+--- !u!4 &957621592 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+  m_PrefabInstance: {fileID: 957621591}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &957951013
 GameObject:
   m_ObjectHideFlags: 0
@@ -98713,6 +99410,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
   itemId: shallows_guardian_treasure
+  displayName: 
+  icon: {fileID: 0}
   canPickUp: 1
   onPickedUp:
     m_PersistentCalls:
@@ -99915,6 +100614,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1136429519}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1001 &1136524680
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 1106217790576911792, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -9.856507
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 15.668842
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -12.701835
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.96363044
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.26723844
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6217938106273293439, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 8
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+--- !u!4 &1136524681 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+  m_PrefabInstance: {fileID: 1136524680}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1137223768
 GameObject:
   m_ObjectHideFlags: 0
@@ -108249,6 +109014,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1211448649}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1001 &1212069080
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 1106217790576911792, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 13.607398
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 13.46349
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -13.788199
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.57357633
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.8191521
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6217938106273293439, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 11
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+--- !u!4 &1212069081 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+  m_PrefabInstance: {fileID: 1212069080}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1213183704
 GameObject:
   m_ObjectHideFlags: 0
@@ -123537,6 +124368,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1363975719}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1 &1364768072
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1364768073}
+  - component: {fileID: 1364768074}
+  m_Layer: 0
+  m_Name: School of sardines 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1364768073
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1364768072}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -27.82049, y: 13.348005, z: 41.818542}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1718624931}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1364768074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1364768072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 6312914764163369520, guid: d81fa98ee4a1cfc4c8e48e36cfa8eddb, type: 3}
+  count: 26
+  homeRadius: 5
+  cruiseSpeed: 1.5
+  fleeSpeed: 5.1000004
+  fleeRadius: 5.5
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1001
 --- !u!1 &1365042655
 GameObject:
   m_ObjectHideFlags: 0
@@ -127084,6 +127970,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
   itemId: shallows_guardian_treasure
+  displayName: 
+  icon: {fileID: 0}
   canPickUp: 1
   onPickedUp:
     m_PersistentCalls:
@@ -141545,6 +142433,72 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 37.96999, z: 4.4506216}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &1536906545
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 3590064686929065014, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 17.934845
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 8.8851385
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -56.877098
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.9902681
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.13917312
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6958594453292680383, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 9
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+--- !u!4 &1536906546 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6296276123123345531, guid: ca9559a1c80b5394e815ac9f6b367a82, type: 3}
+  m_PrefabInstance: {fileID: 1536906545}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1538323657
 GameObject:
   m_ObjectHideFlags: 0
@@ -144251,6 +145205,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1554923789}
   m_Mesh: {fileID: 4300000, guid: 848f32d47512ea94ca558ca47ae6df3a, type: 2}
+--- !u!1 &1555401308
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1555401309}
+  - component: {fileID: 1555401310}
+  m_Layer: 0
+  m_Name: School of sardines 7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1555401309
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1555401308}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -15.895952, y: 16.535666, z: 58.530003}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1718624931}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1555401310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1555401308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 6312914764163369520, guid: d81fa98ee4a1cfc4c8e48e36cfa8eddb, type: 3}
+  count: 26
+  homeRadius: 5
+  cruiseSpeed: 1.5
+  fleeSpeed: 5.1000004
+  fleeRadius: 5.5
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1006
 --- !u!1 &1555863311
 GameObject:
   m_ObjectHideFlags: 0
@@ -151326,6 +152335,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1575809286}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1 &1578023283
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1578023284}
+  - component: {fileID: 1578023285}
+  m_Layer: 0
+  m_Name: School of sardines 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1578023284
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578023283}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.699534, y: 14.161092, z: 19.512915}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1718624931}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1578023285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578023283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 6312914764163369520, guid: d81fa98ee4a1cfc4c8e48e36cfa8eddb, type: 3}
+  count: 26
+  homeRadius: 5
+  cruiseSpeed: 1.5
+  fleeSpeed: 5.1000004
+  fleeRadius: 5.5
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1003
 --- !u!1 &1578940245
 GameObject:
   m_ObjectHideFlags: 0
@@ -157305,6 +158369,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1630198023}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1 &1630781870
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1630781871}
+  - component: {fileID: 1630781872}
+  m_Layer: 0
+  m_Name: School of sardines 6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1630781871
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630781870}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 33.64213, y: 13.909291, z: -27.66695}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1718624931}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1630781872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630781870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffabceb692e82bd499c5705b0fb31050, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishSchool
+  fishPrefab: {fileID: 6312914764163369520, guid: d81fa98ee4a1cfc4c8e48e36cfa8eddb, type: 3}
+  count: 26
+  homeRadius: 5
+  cruiseSpeed: 1.5
+  fleeSpeed: 5.1000004
+  fleeRadius: 5.5
+  sizeRange: {x: 0.8, y: 1.2}
+  tailBeat: 10
+  tailSwing: 24
+  activeDistance: 110
+  seed: 1005
 --- !u!1 &1631675639
 GameObject:
   m_ObjectHideFlags: 0
@@ -165655,6 +166774,56 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 37.96999, z: 4.70701}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1718624930
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1718624931}
+  m_Layer: 0
+  m_Name: Wildlife (harmless)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1718624931
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1718624930}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 256152649}
+  - {fileID: 1364768073}
+  - {fileID: 781791109}
+  - {fileID: 1578023284}
+  - {fileID: 957151683}
+  - {fileID: 1630781871}
+  - {fileID: 1555401309}
+  - {fileID: 3873690}
+  - {fileID: 631444240}
+  - {fileID: 509907836}
+  - {fileID: 537449641}
+  - {fileID: 217397508}
+  - {fileID: 222742344}
+  - {fileID: 2115508564}
+  - {fileID: 1136524681}
+  - {fileID: 1536906546}
+  - {fileID: 847783084}
+  - {fileID: 1212069081}
+  - {fileID: 957621592}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1721174007
 GameObject:
   m_ObjectHideFlags: 0
@@ -187741,6 +188910,8 @@ MonoBehaviour:
   - {fileID: 809775717}
   requiredTreasure: 4
   offeringRadius: 3
+  placementHeight: 4
+  offeringSpread: 0.4
   swimSpeed: 2
   turnSpeed: 90
 --- !u!4 &1947768475
@@ -203098,6 +204269,72 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2114891272}
   m_Mesh: {fileID: -2432090755550338912, guid: aeb9377c397c4c4db5d5c5684fb38e65, type: 3}
+--- !u!1001 &2115508563
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1718624931}
+    m_Modifications:
+    - target: {fileID: 1106217790576911792, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: homeRadius
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 23.956076
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 16.348558
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -24.222633
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.77714586
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.6293205
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6217938106273293439, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+      propertyPath: m_Name
+      value: Plastic bag jelly 7
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+--- !u!4 &2115508564 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2531372577532457937, guid: 7f20ca37fd192dd41a89de91a5f316ce, type: 3}
+  m_PrefabInstance: {fileID: 2115508563}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2115649868
 GameObject:
   m_ObjectHideFlags: 0
@@ -206267,6 +207504,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scanner
   cooldown: 4
+  energyCost: 20
+  energySource: {fileID: 0}
   range: 45
   sweepSpeed: 30
   sweepColor: {r: 1, g: 0.85, b: 0.45, a: 0.5}
@@ -206276,6 +207515,10 @@ MonoBehaviour:
   glintColor: {r: 1, g: 0.78, b: 0.35, a: 1}
   glintIntensity: 4
   glintRange: 5
+  markerSeconds: 8
+  markerSize: 26
+  edgeMargin: 48
+  markerLift: 0.4
 --- !u!114 &3465090384426195811
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -206348,3 +207591,4 @@ SceneRoots:
   - {fileID: 1714185730}
   - {fileID: 1854306214}
   - {fileID: 1737945115}
+  - {fileID: 1718624931}

@@ -290,14 +290,16 @@ def ability_sounds(out):
                gain(mul(osc(3000, 0.5), env_hit(0.5, 0.002, 0.08)), 0.15))
     write(out, "sonar_ping", reverb(echo(lowpass(ping, 6000), 0.38, 0.45, 0.5, 1.6), 1.3, 0.35, 1.2), 0.8)
 
-    # SCANNER: a rising, shimmering sweep with a breathy edge that follows it.
+    # SCANNER: used constantly, so it is kept low and soft: a gentle sine swell rising an octave (220 to 440 Hz)
+    # with a quiet fifth above and a hush of filtered breath, eased in and out so it has no edge.
     n = 1.0
-    chirp = mul(osc(lambda t: glide(300, 2600, 0.8)(t) * (1 + 0.01 * math.sin(TAU * 30 * t)), n, "tri"),
-                env_adsr(n, 0.15, 0.4, 0.6, 0.35))
-    octave = gain(mul(osc(glide(600, 5200, 0.8), n), env_adsr(n, 0.3, 0.3, 0.4, 0.35)), 0.25)
-    breath = gain(mul(bandpass(noise(n, seed=5), glide(400, 3500, 0.8), 2.0), env_adsr(n, 0.2, 0.3, 0.5, 0.4)), 0.6)
-    write(out, "scan_sweep", reverb(mix(chirp, octave, breath), 0.7, 0.3, 0.6), 0.6)
-    write(out, "signal_blip", mix(blip(1760, 0.06), blip(2637, 0.09), at=[0, 0.07]), 0.45)
+    chirp = mul(osc(lambda t: glide(220, 440, 0.9)(t) * (1 + 0.004 * math.sin(TAU * 5 * t)), n),
+                env_adsr(n, 0.25, 0.35, 0.55, 0.4))
+    fifth = gain(mul(osc(glide(330, 660, 0.9), n), env_adsr(n, 0.35, 0.3, 0.4, 0.4)), 0.18)
+    breath = gain(mul(lowpass(bandpass(noise(n, seed=5), glide(300, 900, 0.9), 1.2), 1200), env_adsr(n, 0.3, 0.3, 0.4, 0.4)), 0.25)
+    write(out, "scan_sweep", lowpass(reverb(mix(chirp, fifth, breath), 0.8, 0.3, 0.7), 2000), 0.5)
+    # A found signal: two soft, rounded notes (A5 then E6 was shrill; now A4 then E5).
+    write(out, "signal_blip", lowpass(mix(blip(440, 0.12, "sine", 0.05), blip(659.3, 0.16, "sine", 0.06), at=[0, 0.08]), 2500), 0.4)
 
     # CAMO: detuned voices shimmer up as the robot fades out (and down as it comes back).
     def shimmer(f0, f1, seconds, seed):
@@ -322,6 +324,21 @@ def ability_sounds(out):
     off_hum = mul(lowpass(osc(120, 0.15, "saw"), glide(2500, 200, 0.12)), env_hit(0.15, 0.002, 0.05))
     write(out, "light_on", mix(click, gain(on_hum, 0.5)), 0.4)
     write(out, "light_off", mix(click, gain(off_hum, 0.5)), 0.35)
+
+
+def story_sounds(out):
+    # NEW OBJECTIVE: a bright rising arpeggio (D5, A5, D6) that reads as news, not danger, played twice quickly.
+    notes = [(587.3, 0.0), (880.0, 0.07), (1174.7, 0.14)]
+    arp = mix(*[gain(blip(f, 0.32, "tri", 0.09), 0.8) for f, _ in notes], at=[t for _, t in notes])
+    write(out, "objective_alert", reverb(lowpass(mix(arp, gain(arp, 0.55), at=[0, 0.3]), 4500), 0.6, 0.25, 0.6), 0.55)
+
+    # The internal system's transmission: a squelch of radio static, then two beeps up as it opens (down as it closes).
+    def squelch(seed):
+        return mul(bandpass(noise(0.16, seed=seed), 1800, 0.8), env_hit(0.16, 0.004, 0.05))
+    beeps_up = mix(blip(740, 0.09, "sine", 0.03), blip(988, 0.12, "sine", 0.04), at=[0, 0.1])
+    beeps_down = mix(blip(988, 0.09, "sine", 0.03), blip(659.3, 0.14, "sine", 0.05), at=[0, 0.1])
+    write(out, "transmission_open", lowpass(mix(gain(squelch(21), 0.6), beeps_up, at=[0, 0.12]), 4000), 0.5)
+    write(out, "transmission_close", lowpass(mix(beeps_down, gain(squelch(22), 0.5), at=[0, 0.22]), 4000), 0.45)
 
 
 def robot_sounds(out):
@@ -360,6 +377,72 @@ def creature_sounds(out):
     cluster = lowpass(mix(osc(55, n, "saw"), osc(58.3, n, "saw"), osc(82.4, n, "saw")), glide(300, 1100, 1.4))
     high = gain(mul(osc(1244.5, n), env_adsr(n, 1.2, 0.2, 0.8, 0.9)), 0.06)
     write(out, "hunted_sting", mul(mix(cluster, high), env_adsr(n, 1.1, 0.3, 0.8, 1.0)), 0.7)
+
+    # The plastic-crusted whale's call: a long, low moan that swoops up and sinks away, carried a long way.
+    n = 4.6
+
+    def contour(t):
+        if t < 1.4:
+            return 78 + 72 * math.sin(t / 1.4 * math.pi / 2)
+        if t < 3.2:
+            return 150 - 45 * (t - 1.4) / 1.8
+        return 105 + 14 * math.sin((t - 3.2) / 1.4 * math.pi / 2)
+
+    def voice(k, amp):
+        return osc(lambda t: k * contour(t) * (1 + 0.012 * math.sin(TAU * 4.5 * t)), n, "sine", amp)
+
+    moan = mix(voice(1, 1.0), voice(2, 0.45), voice(3, 0.22), voice(4, 0.08))
+    moan = mix(lowpass(moan, 900), gain(bandpass(moan, 420, 2.0), 0.5))
+    write(out, "whale_call", reverb(mul(moan, env_adsr(n, 0.6, 0.4, 0.85, 1.6)), 1.6, 0.45, 3.0), 0.7)
+
+
+def scatter_bubbles(seconds, how_many, seed, low=300, high=1500, level=(0.03, 0.12)):
+    """Bubbles breaking free: thick at the start and thinning out."""
+    rnd = random.Random(seed)
+    out = [0.0] * count(seconds)
+    for _ in range(how_many):
+        when = (rnd.random() ** 1.8) * (seconds - 0.2)
+        b = bubble(rnd.uniform(low, high), rnd.uniform(0.03, 0.12))
+        g = rnd.uniform(*level) * (1 - when / seconds)
+        start = int(when * SR)
+        for i, s in enumerate(b):
+            if start + i < len(out):
+                out[start + i] += s * g
+    return out
+
+
+def crash_sounds(out):
+    """The scout ship's crash in the Shallows intro, heard from under the water."""
+    # Through the surface: a deep whump and a roar of air dragged down with the hull, breaking up into bubbles.
+    n = 3.2
+    whump = mul(osc(glide(95, 32, 0.7), n), env_hit(n, 0.006, 0.28))
+    roar = mul(lowpass(bandpass(noise(n, seed=31), glide(900, 260, 2.2), 0.7), 1800), env_hit(n, 0.03, 0.75))
+    write(out, "ship_splash", reverb(mix(whump, gain(roar, 0.7), scatter_bubbles(n, 160, 32)), 1.3, 0.35, 1.5), 0.8)
+
+    # Into the seabed: a heavy boom as the hull crumples and rings, a grinding plough through the sand with plating
+    # tearing loose and clattering, a last thud as the nose buries itself, and the water ringing on after.
+    n = 5.5
+    rnd = random.Random(33)
+    boom = mul(mix(osc(glide(72, 26, 1.2), n), gain(osc(glide(140, 50, 0.6), n), 0.35)), env_hit(n, 0.004, 0.55))
+    crunch = mul(lowpass(noise(n, seed=34), glide(2400, 500, 0.5)), env_hit(n, 0.002, 0.12))
+    # The hull rings like a struck plate: inharmonic partials, quick to die in the water.
+    partials = [(118, 0.9, 1.0), (173, 0.7, 0.7), (261, 0.5, 0.5), (377, 0.35, 0.35), (529, 0.25, 0.25), (811, 0.15, 0.15)]
+    ring = mix(*[gain(mul(osc(f, n), env_hit(n, 0.002, tau)), a) for f, tau, a in partials])
+    skid = 2.3
+    judder = [0.55 + 0.45 * abs(math.sin(TAU * 7.5 * i / SR + 0.6 * math.sin(TAU * 1.3 * i / SR))) for i in range(count(skid))]
+    scrape = mul(mul(bandpass(noise(skid, seed=35), 340, 0.9), judder), env_adsr(skid, 0.05, 0.3, 0.7, 1.5))
+    groan = mul(lowpass(osc(glide(62, 38, skid), skid, "saw"), 260), env_adsr(skid, 0.1, 0.4, 0.6, 1.2))
+    clatter = [0.0] * count(n)
+    for _ in range(14):
+        f = rnd.uniform(500, 1400)
+        clink = gain(mul(mix(osc(f, 0.25), gain(osc(f * 2.37, 0.25), 0.4)), env_hit(0.25, 0.001, 0.04)), rnd.uniform(0.08, 0.2))
+        start = int(rnd.uniform(0.25, 2.6) * SR)
+        for i, s in enumerate(clink):
+            clatter[start + i] += s
+    thud = mul(mix(osc(glide(60, 30, 0.4), 0.8), gain(lowpass(noise(0.8, seed=36), 400), 0.5)), env_hit(0.8, 0.004, 0.2))
+    crash = mix(boom, gain(crunch, 0.6), gain(ring, 0.35), gain(scrape, 0.5), gain(groan, 0.4), clatter, gain(thud, 0.6),
+                gain(scatter_bubbles(3.0, 120, 37), 0.6), at=[0, 0, 0, 0.1, 0.1, 0, 2.15, 0.05])
+    write(out, "ship_crash", reverb(lowpass(crash, 3000), 1.5, 0.4, 2.0), 0.9)
 
 
 def objective_sounds(out):
@@ -528,7 +611,8 @@ def main():
     parser.add_argument("--recorded", help="folder holding the downloaded CC0 files (zips extracted)")
     args = parser.parse_args()
     print("Synthesized ->", SYNTH_DIR)
-    for make in (ui_sounds, ability_sounds, robot_sounds, creature_sounds, objective_sounds, machinery_sounds, ambience_beds):
+    for make in (ui_sounds, ability_sounds, story_sounds, robot_sounds, creature_sounds, crash_sounds, objective_sounds, machinery_sounds,
+                 ambience_beds):
         make(SYNTH_DIR)
     if args.recorded:
         prepare_recordings(args.recorded)

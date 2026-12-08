@@ -206,6 +206,11 @@ public static class RoamingFishValidation
 
         // Sight: in plain view ahead of the south avenue fish, it notices, then chases.
         RoamingFish south = fish.First(f => f.name.Contains("South"));
+        // Its view shows as a faint cone from its eyes, about 90 degrees wide, calm before it sees anything.
+        var cone = south.GetComponent<FishSightCone>();
+        Require(cone != null && cone.Cone != null && cone.Cone.gameObject.activeInHierarchy, "The south fish shows no sight cone");
+        Require(south.FieldOfView <= 100f, "The south fish sees " + south.FieldOfView + " degrees round, not a narrow cone ahead");
+        Require(!south.IsSuspicious && !south.IsHunting && cone.Shown.r < cone.Shown.b, "The calm fish's cone isn't its calm colour: " + cone.Shown);
         float seenFrom = Time.time;
         Teleport(InFront(south, 15f, 0f), south.transform.position);
         yield return Until(() => south.IsSuspicious || south.IsHunting, 4f, "The south fish didn't notice the robot 15 m ahead of it");
@@ -219,7 +224,14 @@ public static class RoamingFishValidation
         float before = energy.CurrentEnergy, knocked = 0f;
         Action<RoamingFish, float> onBite = (f, taken) => knocked = body.linearVelocity.magnitude;
         RoamingFish.Bit += onBite;
-        yield return Until(() => south.Bites > 0, 10f, "The chasing fish never bit the robot");
+        // While it closes in, its cone turns red.
+        Color reddest = cone.Shown;
+        yield return Until(() =>
+        {
+            if (cone.Shown.r - cone.Shown.g > reddest.r - reddest.g) reddest = cone.Shown;
+            return south.Bites > 0;
+        }, 10f, "The chasing fish never bit the robot");
+        Require(reddest.r > 0.6f && reddest.g < 0.35f, "The hunting fish's cone didn't turn red: " + reddest);
         RoamingFish.Bit -= onBite;
         Debug.Log($"FISH_BITE: energy {before:0} -> {energy.CurrentEnergy:0}, knocked away at {knocked:0.0} m/s");
         Require(before - energy.CurrentEnergy >= 25f, "A bite only took " + (before - energy.CurrentEnergy).ToString("0") + " energy");

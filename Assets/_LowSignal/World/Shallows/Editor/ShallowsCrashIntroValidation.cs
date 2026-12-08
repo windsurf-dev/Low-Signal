@@ -13,7 +13,9 @@ using UnityEngine.SceneManagement;
 /// Preview menu does (no new game, so the save file is left alone), saves a still of each beat to the folder in
 /// LOW_SIGNAL_PREVIEW_DIR (or Logs/CrashIntroPreviews), then checks that everything the intro touched was handed back:
 /// the wreck where it lies, the robot at the start with its controls, physics and HUD, and play opening on the view the
-/// intro ended on. Exits 0 after logging CRASH_INTRO_PASS, or 1 on any failure or error logged meanwhile.
+/// intro ended on. Then the robot's internal system briefs it over the speaker (every line subtitled, ending on
+/// "Humanity has faith in you."), and once the transmission closes the !! NEW OBJECTIVE !! banner gives the objective.
+/// Exits 0 after logging CRASH_INTRO_PASS, or 1 on any failure or error logged meanwhile.
 /// </summary>
 [InitializeOnLoad]
 public static class ShallowsCrashIntroValidation
@@ -39,7 +41,10 @@ public static class ShallowsCrashIntroValidation
         ("Emerge", 4.6f, "14 nearly at the start"),
     };
 
-    static bool begun, finished, batched;
+    static bool begun, finished, batched, handedOver, transmissionShot;
+    static double briefingEndedAt = -1;
+    static float splashHeardAt = -1, crashHeardAt = -1;
+    static readonly HashSet<string> subtitles = new HashSet<string>();
     static int next, robotRenderers, wreckRenderers;
     static double startedAt, doneAt = -1;
     static Vector3 shipPosition, robotStart;
@@ -106,14 +111,39 @@ public static class ShallowsCrashIntroValidation
         try
         {
             Require(EditorApplication.timeSinceStartup - startedAt < 120, "The intro didn't finish within two minutes");
+            if (ShallowsCrashIntro.Stage == "Crash") Listen();
             while (next < Stills.Length && Reached(Stills[next].stage, Stills[next].clock)) Capture(Stills[next++].name);
             if (ShallowsCrashIntro.Stage != "Done") return;
             if (doneAt < 0) { doneAt = EditorApplication.timeSinceStartup; return; }
             if (EditorApplication.timeSinceStartup - doneAt < 1.0) return;
-            Capture("15 play begins");
-            Check();
+            if (!handedOver)
+            {
+                Capture("15 play begins", true);
+                Check();
+                Require(MissionBriefing.IsPlaying, "The internal system's briefing didn't start as play began");
+                handedOver = true;
+            }
+            if (!string.IsNullOrEmpty(MissionBriefing.Subtitle)) subtitles.Add(MissionBriefing.Subtitle);
+            if (!transmissionShot && MissionBriefing.Clock >= 12f) { Capture("16 transmission", true); transmissionShot = true; }
+            if (MissionBriefing.IsPlaying)
+            {
+                Require(EditorApplication.timeSinceStartup - doneAt < 45, "The briefing didn't finish within 45 seconds");
+                return;
+            }
+            if (briefingEndedAt < 0) briefingEndedAt = EditorApplication.timeSinceStartup;
+            Require(subtitles.Contains("Internal system online.") && subtitles.Contains("Your objective is to find the artifact, far below.")
+                && subtitles.Contains("Humanity has faith in you."), "The briefing's lines weren't all subtitled in full");
+            string banner = ObjectiveAlert.Showing;
+            if (banner == null || !banner.Contains("NEW OBJECTIVE") || !banner.Contains(ObjectiveAlert.CurrentObjective ?? "artifact"))
+            {
+                Require(EditorApplication.timeSinceStartup - briefingEndedAt < 3, "No !! NEW OBJECTIVE !! banner after the briefing: " + (banner ?? "nothing showing"));
+                return;
+            }
+            if (EditorApplication.timeSinceStartup - briefingEndedAt < 0.6) return;
+            Capture("17 new objective", true);
+            Require(errors.Count == 0, errors.Count + " errors were logged after the intro. First: " + (errors.Count > 0 ? errors[0] : ""));
             finished = true;
-            Debug.Log($"CRASH_INTRO_PASS: {ShallowsCrashIntro.Summary}; took {doneAt - startedAt:0.0} s");
+            Debug.Log($"CRASH_INTRO_PASS: {ShallowsCrashIntro.Summary}; took {doneAt - startedAt:0.0} s; splash heard at {splashHeardAt:0.00} s, crash at {crashHeardAt:0.00} s; briefed over the speaker, then: {banner}");
             Exit(0);
         }
         catch (Exception e) { Fail(e); }
@@ -125,8 +155,21 @@ public static class ShallowsCrashIntroValidation
         return now > wanted || (now == wanted && ShallowsCrashIntro.Clock >= clock);
     }
 
+    // Notes when the crash's sounds are given a voice (batch runs may have no audio device, so not whether they're heard).
+    static void Listen()
+    {
+        foreach (AudioSource source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+        {
+            if (source.clip == null) continue;
+            if (splashHeardAt < 0 && source.clip.name == "ship_splash") splashHeardAt = ShallowsCrashIntro.Clock;
+            if (crashHeardAt < 0 && source.clip.name == "ship_crash") crashHeardAt = ShallowsCrashIntro.Clock;
+        }
+    }
+
     static void Check()
     {
+        Require(splashHeardAt >= 0, "The ship made no sound breaking the surface");
+        Require(crashHeardAt > splashHeardAt, "The ship made no crash sound hitting the seabed, or it came before the splash");
         Transform ship = FindShip(SceneManager.GetActiveScene());
         var player = UnityEngine.Object.FindFirstObjectByType<UnderwaterSwimController>();
         var body = player.GetComponent<Rigidbody>();
@@ -166,12 +209,22 @@ public static class ShallowsCrashIntroValidation
         return count;
     }
 
-    static void Capture(string name)
+    /// <summary>Saves a still; with the HUD, once play has begun, overlay canvases are drawn into it too.</summary>
+    static void Capture(string name, bool hud = false)
     {
         if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
         var player = UnityEngine.Object.FindFirstObjectByType<UnderwaterSwimController>();
         Camera camera = player != null ? player.GetComponentInChildren<Camera>() : Camera.main;
         if (camera == null) return;
+        // Overlay canvases aren't drawn by Camera.Render; put them on the camera so the HUD shows in the still.
+        if (hud)
+            foreach (Canvas canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (!canvas.isRootCanvas || canvas.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = camera.nearClipPlane + 0.05f + canvas.sortingOrder * 0.0001f;
+            }
         string folder = Environment.GetEnvironmentVariable("LOW_SIGNAL_PREVIEW_DIR");
         if (string.IsNullOrEmpty(folder)) folder = "Logs/CrashIntroPreviews";
         Directory.CreateDirectory(folder);

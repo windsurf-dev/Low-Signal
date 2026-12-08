@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Builds Resources/SoundLibrary.asset from the clips in Audio/Synth and Audio/Recorded. A file's name says which sound
+/// Builds Resources/SoundLibrary.asset from the clips in Audio/Synth, Audio/Recorded and Audio/Voice. A file's name says which sound
 /// it belongs to ("fish_growl_3" is a FishGrowl), so adding a variation is just dropping in another numbered file and
 /// running this again. Settings already tuned in the asset (volume, pitch, distance...) are kept; only new sounds get
 /// the defaults below. Also sets the clips' import settings: mono, Vorbis, streamed if long.
@@ -35,11 +35,16 @@ public static class SoundLibrarySetup
     private static readonly Dictionary<SoundId, Default> Defaults = new Dictionary<SoundId, Default>
     {
         { SoundId.UiClick, Ui(0.6f) }, { SoundId.UiHover, Ui(0.3f) }, { SoundId.UiToast, Ui(0.55f) }, { SoundId.UiDenied, Ui(0.6f) },
-        { SoundId.WheelOpen, Ui(0.5f) }, { SoundId.WheelSelect, Ui(0.4f) }, { SoundId.SignalBlip, Ui(0.5f) },
+        { SoundId.WheelOpen, Ui(0.5f) }, { SoundId.WheelSelect, Ui(0.4f) }, { SoundId.SignalBlip, Ui(0.3f) },
+        { SoundId.ObjectiveAlert, Ui(0.6f) }, { SoundId.TransmissionOpen, Ui(0.5f) }, { SoundId.TransmissionClose, Ui(0.45f) },
+        // The voice is the robot's own system, so it is clear rather than muffled, and pauses with the game.
+        { SoundId.MissionBriefing, Own(0.95f) }, { SoundId.FreighterBriefing, Own(0.95f) }, { SoundId.CityBriefing, Own(0.95f) },
+        // The intro's crash: flat, so it plays in full whichever shot the camera is on, but muffled like the world.
+        { SoundId.ShipSplash, Own(0.8f, true) }, { SoundId.ShipCrash, Own(1f, true) },
         { SoundId.LowEnergyAlarm, Ui(0.45f) }, { SoundId.Checkpoint, Ui(0.6f) }, { SoundId.KeypadBeep, Ui(0.5f) },
         { SoundId.AccessGranted, Ui(0.6f) }, { SoundId.AccessDenied, Ui(0.6f) },
-        { SoundId.SonarPing, Own(0.8f) }, { SoundId.ScanSweep, Own(0.6f) }, { SoundId.CamoOn, Own(0.6f) }, { SoundId.CamoOff, Own(0.55f) },
-        { SoundId.Boost, Own(0.8f, false, 0.95f, 1.05f) }, { SoundId.LightOn, Own(0.5f) }, { SoundId.LightOff, Own(0.45f) },
+        { SoundId.SonarPing, Own(0.5f) }, { SoundId.ScanSweep, Own(0.35f) }, { SoundId.CamoOn, Own(0.4f) }, { SoundId.CamoOff, Own(0.35f) },
+        { SoundId.Boost, Own(0.55f, false, 0.95f, 1.05f) }, { SoundId.LightOn, Own(0.3f) }, { SoundId.LightOff, Own(0.28f) },
         { SoundId.PowerDown, Own(0.8f) }, { SoundId.ThrusterLoop, Own(0.45f, true) }, { SoundId.HoverLoop, Own(0.25f, true) },
         { SoundId.HuntedSting, Own(0.6f) }, { SoundId.DownloadLoop, Own(0.45f) }, { SoundId.DownloadDone, Own(0.6f) },
         { SoundId.FragmentFound, Own(0.6f) }, { SoundId.Pickup, Own(0.5f) }, { SoundId.Place, Own(0.5f) }, { SoundId.RechargeDone, Own(0.6f) },
@@ -50,7 +55,7 @@ public static class SoundLibrarySetup
         { SoundId.DoorServo, World(0.9f, 35, 0.95f, 1.05f) }, { SoundId.RechargeLoop, World(0.6f, 12) },
         { SoundId.MetalHit, World(0.9f, 30, 0.7f, 0.9f) }, { SoundId.MetalClang, World(0.8f, 45, 0.6f, 0.8f) },
         { SoundId.WallBreak, World(1f, 60, 0.7f, 0.85f) }, { SoundId.Debris, World(0.8f, 40, 0.7f, 0.9f) },
-        { SoundId.GlassBreak, World(0.9f, 50, 0.8f, 0.9f) },
+        { SoundId.GlassBreak, World(0.9f, 50, 0.8f, 0.9f) }, { SoundId.WhaleCall, World(0.9f, 150, 0.9f, 1.05f, SoundCategory.Ambience) },
         { SoundId.AmbWater, Bed(0.6f) }, { SoundId.AmbDeep, Bed(0.65f) }, { SoundId.AmbCity, Bed(0.65f) },
         { SoundId.AmbRumble, Bed(0.5f) }, { SoundId.BubblesLoop, Bed(0.35f) },
         { SoundId.EngineRoomRumble, World(0.7f, 45, 0.8f, 0.8f, SoundCategory.Ambience) },
@@ -74,7 +79,7 @@ public static class SoundLibrarySetup
     {
         var clips = new Dictionary<SoundId, List<AudioClip>>();
         var unmatched = new List<string>();
-        foreach (string folder in new[] { AudioRoot + "/Synth", AudioRoot + "/Recorded" })
+        foreach (string folder in new[] { AudioRoot + "/Synth", AudioRoot + "/Recorded", AudioRoot + "/Voice" })
         {
             if (!AssetDatabase.IsValidFolder(folder)) continue;
             foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { folder }))

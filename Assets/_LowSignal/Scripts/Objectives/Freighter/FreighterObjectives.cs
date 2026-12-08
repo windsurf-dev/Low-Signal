@@ -5,10 +5,14 @@ using static HudStyle;
 /// <summary>The Sunken Freighter's progress flags (in LevelProgress), in one place.</summary>
 public static class FreighterFlags
 {
+    public const string CrashSite = "checkpoint:1";
+    /// <summary>The internal system's scan of the wreck has been heard out (it plays on reaching the crash site).</summary>
+    public const string WreckScanned = "briefing:wreck-scan";
     public const string FragmentA = "fragment-a";
     public const string FragmentB = "fragment-b";
     public const string BoxesSolved = "light-boxes";
     public const string DoorUnlocked = "captain-door";
+    /// <summary>The Artifact, on the captain's deck (the flag keeps its first name, so saves still find it).</summary>
     public const string QuestPiece = "quest-piece";
     public const string VentHatch = "breakpoint:vent-hatch";
     public const string CaptainsDeck = "checkpoint:3";
@@ -17,7 +21,8 @@ public static class FreighterFlags
 /// <summary>
 /// Level 2, The Sunken Freighter: holds the captain's door code (two halves, fragment A in the right cargo container and
 /// fragment B in the crew locker) and shows the objective panel in the top-right corner: the next step, worked out from
-/// the level's progress, and the code fragments found so far.
+/// the level's progress, and the code fragments found so far. Out of the cave (checkpoint 1), the internal system scans
+/// the wreck and says what it found (a MissionBriefing transmission); the first objective follows once it has finished.
 /// </summary>
 public class FreighterObjectives : MonoBehaviour
 {
@@ -25,12 +30,31 @@ public class FreighterObjectives : MonoBehaviour
     [SerializeField] private string fragmentA = "38";
     [Tooltip("Second half: in the crew quarters' locker.")]
     [SerializeField] private string fragmentB = "61";
+    [Tooltip("The internal system's scan of the wreck, on reaching the crash site (Audio/Voice/freighter_briefing.wav).")]
+    [SerializeField] private Transmission wreckScan = new Transmission
+    {
+        voice = SoundId.FreighterBriefing,
+        lines = new[]
+        {
+            "Wreck detected. Scanning.",
+            "The Artifact's signal is coming from the captain's deck.",
+            "The deck is sealed behind a door with a coded lock.",
+            "The code is split in two, somewhere aboard. Start with the cargo hold.",
+            "The hull is cracked in places. BOOST can break through.",
+        },
+        starts = new[] { 0.35f, 3.45f, 7.00f, 10.25f, 16.12f },
+        length = 20.69f,
+    };
 
     private static FreighterObjectives current;
+    // Heard out since checkpoint 1 was last reached in play: SIGNAL LOST goes back to that checkpoint's save, made
+    // before the scan ended, and shouldn't make the robot sit through it again.
+    private static bool scanHeard;
 
     private LevelProgress progress;
     private CanvasGroup group;
     private Text objectiveText, codeText;
+    private bool scanning;
 
     public static FreighterObjectives Current => current;
     public string FragmentA => fragmentA;
@@ -39,16 +63,33 @@ public class FreighterObjectives : MonoBehaviour
     public LevelProgress Progress => progress != null ? progress : progress = LevelProgress.For(this);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => current = null;
+    private static void ResetStatics()
+    {
+        current = null;
+        scanHeard = false;
+    }
 
     private void Awake() => current = this;
 
     private void OnDestroy()
     {
         if (current == this) current = null;
+        if (progress != null) progress.Changed -= Reached;
     }
 
-    private void Start() => Build();
+    private void Start()
+    {
+        Progress.Changed += Reached;
+        Build();
+    }
+
+    // Reaching the crash site in play (not by loading) means a run through the level, so the scan is new to it.
+    private void Reached(string flag)
+    {
+        if (flag == FreighterFlags.CrashSite) scanHeard = false;
+    }
+
+    private const string StandBy = "Stand by: scanning the wreck";
 
     /// <summary>What to do next, from what has been done.</summary>
     public string Objective
@@ -57,6 +98,9 @@ public class FreighterObjectives : MonoBehaviour
         {
             LevelProgress p = Progress;
             bool a = p.Has(FreighterFlags.FragmentA), b = p.Has(FreighterFlags.FragmentB);
+            // Arriving from the Shallows, the robot is still in the cave; checkpoint 1 is where it opens onto the wreck.
+            if (!a && !b && !p.Has(FreighterFlags.CrashSite)) return "Continue through the cave to the sunken freighter";
+            if (!a && !b && !p.Has(FreighterFlags.WreckScanned)) return StandBy;
             if (!a && !b) return "Find the captain's code. SCAN the cargo hold for the container that holds part of it";
             if (!a) return "SCAN the cargo hold for the container holding code fragment A";
             if (!b) return p.Has(FreighterFlags.BoxesSolved)
@@ -65,7 +109,7 @@ public class FreighterObjectives : MonoBehaviour
             if (!p.Has(FreighterFlags.DoorUnlocked)) return "Enter the code at the panel in the engine room";
             if (!p.Has(FreighterFlags.VentHatch)) return "BOOST through the cracked hatch in the engine room ceiling";
             if (!p.Has(FreighterFlags.QuestPiece))
-                return p.Has(FreighterFlags.CaptainsDeck) ? "Recover the quest piece from the captain's deck" : "Find your way through the vents to the captain's door";
+                return p.Has(FreighterFlags.CaptainsDeck) ? "Recover the Artifact from the captain's deck" : "Find your way through the vents to the captain's door";
             return "BOOST out through the cracked bridge window";
         }
     }
@@ -83,13 +127,40 @@ public class FreighterObjectives : MonoBehaviour
 
     private void Update()
     {
+        Scan();
         if (group == null) return;
         bool show = !SaveGameService.IsPaused && !InteractionPrompt.PanelOwnsInput;
         group.alpha = Mathf.MoveTowards(group.alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 4f);
         string objective = Objective;
         if (objectiveText.text != objective) objectiveText.text = objective;
+        // Waiting on the scan isn't announced as an objective: the voice is playing, and its end announces the first one.
+        if (objective != StandBy) ObjectiveAlert.Report(this, objective);
         string code = KnownCode;
         if (codeText.text != code) codeText.text = code;
+    }
+
+    // Out of the cave, the scan plays once; until it has been heard out (a reload partway replays it), the objective
+    // waits on it, and its end brings in the first one.
+    private void Scan()
+    {
+        LevelProgress p = Progress;
+        if (scanning || p.Has(FreighterFlags.WreckScanned) || !p.Has(FreighterFlags.CrashSite)) return;
+        if (p.Has(FreighterFlags.FragmentA) || p.Has(FreighterFlags.FragmentB) || SaveGameService.IsPaused) return;
+        if (scanHeard)
+        {
+            p.Set(FreighterFlags.WreckScanned);
+            return;
+        }
+        if (MissionBriefing.Play(wreckScan, false, Heard)) scanning = true;
+    }
+
+    private void Heard()
+    {
+        scanning = false;
+        scanHeard = true;
+        Progress.Set(FreighterFlags.WreckScanned);
+        // Announced even when the scan replays after a load (where a tracker's first objective isn't).
+        ObjectiveAlert.Show(Objective);
     }
 
     private void Build()

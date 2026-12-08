@@ -96,7 +96,7 @@ public class CodeKeypad : MonoBehaviour
             if (keyboard.escapeKey.wasPressedThisFrame) { Destroy(gameObject); return; }
             for (int d = 0; d <= 9; d++)
             {
-                if (keyboard[Key.Digit0 + d].wasPressedThisFrame || keyboard[Key.Numpad0 + d].wasPressedThisFrame)
+                if (keyboard[DigitKey(d)].wasPressedThisFrame || keyboard[Key.Numpad0 + d].wasPressedThisFrame)
                     Type((char)('0' + d));
             }
             if (keyboard.backspaceKey.wasPressedThisFrame) Erase();
@@ -112,6 +112,12 @@ public class CodeKeypad : MonoBehaviour
             Refresh();
         }
     }
+
+    /// <summary>
+    /// The number-row key for a digit. The Input System lists the number row 1 to 9 and then 0 (Digit0 comes after
+    /// Digit9), so Digit0 + d would land on Shift, Alt and so on; the numpad, by contrast, runs 0 to 9.
+    /// </summary>
+    public static Key DigitKey(int digit) => digit == 0 ? Key.Digit0 : Key.Digit1 + (digit - 1);
 
     private void Type(char digit)
     {
