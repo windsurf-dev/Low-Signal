@@ -15,6 +15,7 @@ using static HudStyle;
 ///  2. Reboot: on black, the robot restarts in the HUD's style, line by line, and ends on SIGNAL: LOW.
 ///  3. Emerge: its view flickers open on the robot rising out of the ship's open hatch. It backs away to the start, and
 ///     play begins on exactly the view the game would have opened on.
+///  4. As play begins, the robot's internal system explains the mission over the speaker (MissionBriefing).
 /// It adds itself when a new game's first area holds the crash site, so the scene needs no setup. The ship's path,
 /// which avoids scenery, and every camera shot are worked out from where the wreck and the player's start are. To tune
 /// it, add this component to any object in the Shallows: the intro then uses that one, with its settings.
@@ -234,6 +235,8 @@ public class ShallowsCrashIntro : MonoBehaviour
         IsPlaying = false;
         Stage = "Done";
         yield return FlickerHud();
+        // The robot's internal system explains the mission (find the artifact, far below) as play begins.
+        MissionBriefing.Begin();
         Finish();
     }
 
@@ -804,6 +807,7 @@ public class ShallowsCrashIntro : MonoBehaviour
     void Splash(Vector3 at)
     {
         // A burst of bubbles driven down with the ship, foam spreading under the surface, and a flash of light.
+        GameAudio.Play(SoundId.ShipSplash, at);
         for (int i = 0; i < 240; i++)
         {
             Vector3 push = Random.insideUnitSphere;
@@ -838,6 +842,8 @@ public class ShallowsCrashIntro : MonoBehaviour
 
     void Impact()
     {
+        // The boom, the plough along the seabed (as long as the skid) and the thud as the nose buries itself.
+        GameAudio.Play(SoundId.ShipCrash, touchNose);
         for (int i = 0; i < 70; i++)
             Dust(touchNose + Random.insideUnitSphere * 1.8f, (Random.insideUnitSphere + Vector3.up * 0.8f) * Random.Range(1.5f, 4.5f) + travel * 2f);
         for (int i = 0; i < 80; i++)

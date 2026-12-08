@@ -287,12 +287,12 @@ MonoBehaviour:
     unlocked: 1
   - ability: 2
     unlocked: 1
-  - ability: 3
-    unlocked: 0
-  - ability: 5
-    unlocked: 0
   - ability: 4
     unlocked: 1
+  - ability: 5
+    unlocked: 0
+  - ability: 3
+    unlocked: 0
   - ability: 0
     unlocked: 0
   startingSlot: 0

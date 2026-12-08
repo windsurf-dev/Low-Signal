@@ -68,8 +68,8 @@ MonoBehaviour:
   ceiling: 147
   sightRange: 50
   lightSightRange: 85
-  fieldOfView: 180
-  closeRange: 10
+  fieldOfView: 90
+  closeRange: 3
   contactRange: 2.2
   hearingRange: 55
   suspicion: 0.35

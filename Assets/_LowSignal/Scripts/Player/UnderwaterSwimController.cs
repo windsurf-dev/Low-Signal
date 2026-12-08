@@ -133,6 +133,10 @@ public class UnderwaterSwimController : MonoBehaviour
     private float bodyPitchVelocity;
     // Set when the battery runs dry mid-swim, so holding Space does not restart the jets until it is pressed again.
     private bool swimNeedsRepress;
+    // A cutscene's steering (SetAutopilot): which way to face, and whether to swim that way or hover in place.
+    private bool autopilot;
+    private bool autopilotSwims;
+    private Vector3 autopilotDirection;
     // 0 is upright (hover), 1 is horizontal (swim).
     private float lean;
     private float leanVelocity;
@@ -170,6 +174,28 @@ public class UnderwaterSwimController : MonoBehaviour
     public float Lean01 => lean;
     /// <summary>While true, mouse movement no longer turns the camera, so a menu (the ability wheel) can use it.</summary>
     public bool LookBlocked { get; set; }
+    /// <summary>True while a cutscene steers the robot (SetAutopilot).</summary>
+    public bool OnAutopilot => autopilot;
+
+    /// <summary>
+    /// Lets a cutscene steer: the player's input is ignored, and the robot turns to face the direction given and either
+    /// swims that way (jets, at full speed, spending no energy) or hovers in place. The camera follows as usual, unless
+    /// the cutscene places it itself after this script's LateUpdate. Call again to change course; EndAutopilot hands
+    /// control back.
+    /// </summary>
+    public void SetAutopilot(Vector3 direction, bool swim)
+    {
+        autopilot = true;
+        autopilotSwims = swim;
+        if (direction.sqrMagnitude > 0.0001f) autopilotDirection = direction.normalized;
+        else if (autopilotDirection.sqrMagnitude < 0.0001f) autopilotDirection = transform.forward;
+    }
+
+    public void EndAutopilot()
+    {
+        autopilot = false;
+        SetMode(MovementMode.Hover);
+    }
 
     private void Awake()
     {
@@ -257,6 +283,11 @@ public class UnderwaterSwimController : MonoBehaviour
             LockCursor();
 
         moveInput = Vector3.zero;
+        if (autopilot)
+        {
+            Steer();
+            return;
+        }
         bool swimHeld = false;
         if (Cursor.lockState == CursorLockMode.Locked && Application.isFocused)
             swimHeld = ReadInput(keyboard, mouse);
@@ -330,6 +361,16 @@ public class UnderwaterSwimController : MonoBehaviour
         return GameControls.IsHeld(GameControls.Action.Boost);
     }
 
+    // The autopilot's input: look along its direction (within the usual limits), and swim or hold still.
+    private void Steer()
+    {
+        Vector3 d = autopilotDirection;
+        yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        pitch = Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg, -pitchLimit, pitchLimit);
+        swimNeedsRepress = false;
+        SetMode(autopilotSwims ? MovementMode.Swim : MovementMode.Hover);
+    }
+
     private void SetMode(MovementMode next)
     {
         if (next == Mode)
@@ -337,7 +378,7 @@ public class UnderwaterSwimController : MonoBehaviour
         if (next == MovementMode.Swim)
         {
             // Swimming needs some charge, so an empty battery cannot flicker between modes.
-            if (energySource != null && !energySource.HasEnergy)
+            if (!autopilot && energySource != null && !energySource.HasEnergy)
             {
                 swimNeedsRepress = true;
                 return;
@@ -371,7 +412,7 @@ public class UnderwaterSwimController : MonoBehaviour
 
     private void SpendEnergy()
     {
-        if (energySource == null || Mode != MovementMode.Swim || swimEnergyPerSecond <= 0f)
+        if (energySource == null || Mode != MovementMode.Swim || swimEnergyPerSecond <= 0f || autopilot)
             return;
         // An empty battery cuts the jets, so the robot glides back into hover until Space is pressed again.
         if (!energySource.Consume(swimEnergyPerSecond * energySource.MaxEnergy * Time.deltaTime))
@@ -604,6 +645,7 @@ public class UnderwaterSwimController : MonoBehaviour
         if (bodyVisual != null && capsule != null)
             bodyVisual.SetLocalPositionAndRotation(visualRestPosition, visualRestRotation);
         moveInput = Vector3.zero;
+        autopilot = false;
         if (Mode != MovementMode.Hover)
         {
             Mode = MovementMode.Hover;

@@ -206,17 +206,24 @@ public class ShallowsFishBoss : MonoBehaviour
             body, 13, "SCANNER finds hidden items", HudStyle.Dim, TextAnchor.MiddleLeft);
     }
 
+    bool? startedOnArrival;
+
     void UpdateHint()
     {
         if (hintGroup == null) return;
         // The quest starts once the intro cutscene has introduced the guardian.
         bool started = intro == null || IntroSeen || OfferedCount > 0;
         bool show = started && player != null && !SaveGameService.IsPaused && !GuardianIntroCutscene.IsPlaying;
-        hintGroup.alpha = Mathf.MoveTowards(hintGroup.alpha, show ? 1 : 0, Time.unscaledDeltaTime * 4);
-        if (hintGroup.alpha <= 0) return;
-        hintText.text = State == Phase.Guarding ? "Place treasure in the stone circle"
+        string objective = State == Phase.Guarding ? "Place treasure in the stone circle"
             : State == Phase.Swimming ? "The guardian follows its treasure..."
             : "Enter the cave behind the guardian";
+        // The quest is news when it starts during play (after the guardian's intro), not when a save opens on it.
+        if (startedOnArrival == null) startedOnArrival = started;
+        // The swim to the circle is a status, not something to do, so it isn't announced.
+        if (started && State != Phase.Swimming) ObjectiveAlert.Report(this, objective, startedOnArrival == false);
+        hintGroup.alpha = Mathf.MoveTowards(hintGroup.alpha, show ? 1 : 0, Time.unscaledDeltaTime * 4);
+        if (hintGroup.alpha <= 0) return;
+        hintText.text = objective;
         hintCount.text = OfferedCount + " / " + requiredTreasure;
         hintTip.enabled = State == Phase.Guarding;
         for (int i = 0; i < hintGems.Length; i++)

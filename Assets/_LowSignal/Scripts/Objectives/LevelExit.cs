@@ -3,7 +3,8 @@ using static HudStyle;
 
 /// <summary>
 /// The way out of an area: swimming into this trigger travels to the next area (saving there on arrival), once the
-/// area's goal is done (a LevelProgress flag, such as the quest piece). Until then a notice says what's missing.
+/// area's goal is done (a LevelProgress flag, such as level 2's Artifact). Until then a notice says what's missing. With
+/// an ExitCutscene beside it, that plays first and travels on at its end.
 /// </summary>
 [RequireComponent(typeof(Collider))]
 public class LevelExit : MonoBehaviour
@@ -40,10 +41,16 @@ public class LevelExit : MonoBehaviour
             return;
         }
         leaving = true;
-        if (!SaveGameService.Instance.TravelTo(destinationScene, out string error))
-        {
-            leaving = false;
-            Debug.LogError(error, this);
-        }
+        var cutscene = GetComponent<ExitCutscene>();
+        if (cutscene != null) cutscene.Play(Travel);
+        else Travel();
+    }
+
+    private bool Travel()
+    {
+        if (SaveGameService.Instance.TravelTo(destinationScene, out string error)) return true;
+        leaving = false;
+        Debug.LogError(error, this);
+        return false;
     }
 }

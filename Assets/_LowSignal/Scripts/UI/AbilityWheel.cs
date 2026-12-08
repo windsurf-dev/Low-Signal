@@ -40,14 +40,14 @@ public class AbilityWheel : MonoBehaviour
     [SerializeField] private Key wheelKey = Key.Tab;
 
     [Header("Abilities")]
-    [Tooltip("Clockwise from the top. Six fit the wheel best.")]
+    [Tooltip("Clockwise from the top, in the order they unlock: locked slots come last. Six fit the wheel best.")]
     [SerializeField] private AbilitySlot[] abilities =
     {
         new AbilitySlot { ability = AbilityId.Light, unlocked = true },
         new AbilitySlot { ability = AbilityId.Scanner, unlocked = true },
-        new AbilitySlot { ability = AbilityId.Camo },
-        new AbilitySlot { ability = AbilityId.Boost },
         new AbilitySlot { ability = AbilityId.SonarBlast, unlocked = true },
+        new AbilitySlot { ability = AbilityId.Boost },
+        new AbilitySlot { ability = AbilityId.Camo },
         new AbilitySlot { ability = AbilityId.Empty },
     };
     [Tooltip("Slot equipped at the start.")]

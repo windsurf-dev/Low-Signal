@@ -2,12 +2,12 @@ using UnityEngine;
 using static HudStyle;
 
 /// <summary>
-/// The Sunken Freighter's quest item, on the captain's deck: it turns slowly and glows. Hold F to recover it, which
-/// is what the level exit waits for. Remembered in LevelProgress, and autosaved.
+/// The Sunken Freighter's quest item, the Artifact, on the captain's deck: it turns slowly and glows. Hold F to recover
+/// it, which is what the level exit waits for. Remembered in LevelProgress (as FreighterFlags.QuestPiece), and autosaved.
 /// </summary>
 public class QuestPiece : Interactable
 {
-    [SerializeField] private string itemName = "QUEST PIECE";
+    [SerializeField] private string itemName = "ARTIFACT";
     [SerializeField] private string detail = "Recovered from the captain's deck. Now get out: BOOST through the cracked bridge window";
     [Tooltip("The glowing piece itself, hidden once recovered.")]
     [SerializeField] private GameObject visual;
@@ -48,7 +48,7 @@ public class QuestPiece : Interactable
         if (Recovered) return;
         Progress.Set(FreighterFlags.QuestPiece);
         Show();
-        HudToast.Show("QUEST ITEM RECOVERED", itemName, detail, Amber, 5f, null, SoundId.FragmentFound);
+        HudToast.Show("RECOVERED", itemName, detail, Amber, 5f, null, SoundId.FragmentFound);
         if (SaveGameService.Instance != null && SaveGameService.Instance.SessionActive) SaveGameService.Instance.TrySave(out _);
     }
 

@@ -5,21 +5,27 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Batch check of level 2, The Sunken Freighter. Run Unity with -batchmode -projectPath &lt;project&gt; -executeMethod
 /// SunkenFreighterValidation.Run, without -nographics so it can render, and not on a project open in another editor.
-/// It plays DeepReach directly (no new game, so nothing is saved: it stops the moment the exit starts loading the next
-/// area, before the arrival autosave) and plays the level from code, moving the robot and using its abilities:
-/// BOOST unlocks on arrival; both fish patrol and one hears a loud noise; checkpoint 1 and a recharge station at the
-/// crash site; the right container only opens once scanned; the light boxes reject the wrong order and open the locker
-/// in the right one; the captain's door stays shut while locked; the engine room puts the LIGHT out and gives it back;
-/// the keypad turns down a wrong code and takes the right one; BOOST breaks the vent grate, but not the bridge window
-/// until the quest piece is taken; the door opens; a reload puts every piece back as saved; the exit refuses until the
-/// quest piece is taken and then leaves for the Underwater City. Stills go to LOW_SIGNAL_PREVIEW_DIR (or
-/// Logs/FreighterPreviews). Exits 0 after logging SUNKEN_FREIGHTER_PLAY_PASS, or 1.
+/// It plays DeepReach directly (no new game, so nothing is saved; the exit's travel starts a session, which the check
+/// switches off again before the Underwater City's arrival autosave) and plays the level from code, moving the robot
+/// and using its abilities: BOOST unlocks on arrival and the objective is to carry on through the cave until
+/// checkpoint 1; both fish patrol, come for a loud noise in their rooms and never follow the robot out; at checkpoint 1
+/// the internal system scans the wreck and tells of the coded lock and the cracked hull before the first objective is
+/// announced; a recharge station at the crash site; the right container only opens once scanned; the light boxes reject
+/// the wrong order and open the locker in the right one; the captain's door stays shut while locked; the engine room is
+/// dark but the LIGHT works there; the keypad turns down a wrong code and takes the right one; BOOST breaks the vent
+/// grate, but not the bridge window until the Artifact is taken; the door opens; a reload puts every piece back as
+/// saved; the exit refuses until the Artifact is taken; then the exit cutscene: the controls and HUD go, the voice says
+/// a city is near, the robot swims off, the screen goes black, the Underwater City loads and fades in with the robot in
+/// control. Stills go to LOW_SIGNAL_PREVIEW_DIR (or Logs/FreighterPreviews). Exits 0 after logging
+/// SUNKEN_FREIGHTER_PLAY_PASS, or 1.
 /// </summary>
 [InitializeOnLoad]
 public static class SunkenFreighterValidation
@@ -140,9 +146,13 @@ public static class SunkenFreighterValidation
         var objectives = FreighterObjectives.Current;
         Require(objectives != null, "No FreighterObjectives");
 
+        // The keypad's number row: the Input System lists 1 to 9 and then 0, so each digit needs its own key.
+        for (int d = 0; d <= 9; d++)
+            Require(CodeKeypad.DigitKey(d).ToString() == "Digit" + d, "The keypad reads digit " + d + " from " + CodeKeypad.DigitKey(d));
+
         // Arrival.
         yield return Until(() => wheel.IsUnlocked(AbilityId.Boost), 5f, "BOOST didn't unlock on arrival");
-        Require(objectives.Objective.Contains("SCAN"), "The first objective should point at the scan: " + objectives.Objective);
+        Require(objectives.Objective.Contains("Continue through the cave"), "The first objective should be to carry on through the cave: " + objectives.Objective);
         yield return Wait(0.5f);
         Capture("01-arrival");
 
@@ -157,9 +167,20 @@ public static class SunkenFreighterValidation
             Require(!InsideWall(fish[i].transform.position, 0.3f), fish[i].name + " is inside a wall at " + fish[i].transform.position);
         }
         var engineFish = fish.Single(f => f.name == "Engine room fish");
+        var holdFish = fish.Single(f => f.name == "Cargo hold fish");
         CaptureLit("02-engine-room-fish", engineFish.transform.position + engineFish.transform.right * 7f + Vector3.up * 2f, engineFish.transform.position);
-        RobotNoise.Make(engineFish.transform.position + Vector3.right * 3f, RobotNoise.BoostRadius);
-        Require(engineFish.IsHunting, "The engine room fish didn't come for a loud noise close by");
+        // Each keeps to its own room: a loud noise beside it there brings it, but it lets the robot go at the way out.
+        foreach (var f in fish)
+            Require(f.territory != null && f.InTerritory(f.transform.position), f.name + " has no room of its own, or is out of it");
+        // The engine room's TOO FAR AHEAD warning is checked further on (it repeats only after 25 s): keep it out of this.
+        var warnings = UnityEngine.Object.FindObjectsByType<AreaWarning>(FindObjectsSortMode.None);
+        foreach (var w in warnings) w.enabled = false;
+        yield return LeaveRoom(holdFish, engineFish, S(-20f, 14f, 0f), "up through the hatch");
+        yield return LeaveRoom(holdFish, engineFish, S(-37f, 2f, 0f), "into the engine room");
+        yield return LeaveRoom(holdFish, engineFish, S(-3f, 5f, 0f), "out of the break");
+        yield return LeaveRoom(engineFish, holdFish, S(-27f, 2f, 0f), "back into the hold");
+        energy.Restore(energy.MaxEnergy);
+        foreach (var w in warnings) w.enabled = true;
         // Out of the way for the rest: they'd bite while the robot is moved about.
         foreach (var f in fish) f.gameObject.SetActive(false);
 
@@ -170,6 +191,37 @@ public static class SunkenFreighterValidation
         Vector3 crash = first.GetComponent<Collider>().bounds.center;
         Teleport(crash - Vector3.up * 0.9f, crash + Vector3.forward * 10f);
         yield return Until(() => progress.Has("checkpoint:1"), 3f, "Checkpoint 1 wasn't reached");
+        // Out of the cave: the internal system scans the wreck and says what it found; only then do the freighter's own
+        // objectives start, announced as new.
+        Require(objectives.Objective.Contains("scanning the wreck"), "Until the wreck scan is heard the objective should wait on it: " + objectives.Objective);
+        yield return Until(() => MissionBriefing.Playing == SoundId.FreighterBriefing, 2f, "Reaching checkpoint 1 didn't start the wreck scan transmission");
+        var heard = new List<string>();
+        string line = "";
+        bool scanShot = false;
+        for (float started = Time.time; MissionBriefing.IsPlaying; )
+        {
+            Require(Time.time - started < 30f, "The wreck scan transmission didn't end");
+            // Waiting on the scan is never announced (the first objective is queued as the voice closes, held until it's gone).
+            Require(!(ObjectiveAlert.Showing ?? "").Contains("scanning the wreck"), "Waiting on the wreck scan was announced as an objective");
+            // The subtitle types out: a line is done when the next one starts.
+            string now = MissionBriefing.Subtitle ?? "";
+            if (now.Length > 0 && !now.StartsWith(line)) heard.Add(line);
+            if (now.Length > 0) line = now;
+            if (!scanShot && MissionBriefing.Clock > 9f)
+            {
+                Capture("03a-wreck-scan");
+                scanShot = true;
+            }
+            yield return null;
+        }
+        heard.Add(line);
+        Debug.Log("SUNKEN_FREIGHTER: the wreck scan said: " + string.Join(" / ", heard));
+        Require(heard.Any(l => l.Contains("code")) && heard.Any(l => l.Contains("cracked")) && heard.Any(l => l.Contains("Artifact")),
+            "The wreck scan should tell of the Artifact, the coded lock and the cracked hull: " + string.Join(" / ", heard));
+        Require(progress.Has(FreighterFlags.WreckScanned), "Hearing the wreck scan out wasn't recorded");
+        Require(objectives.Objective.Contains("SCAN"), "After the wreck scan the objective should point at the SCANNER: " + objectives.Objective);
+        yield return Until(() => (ObjectiveAlert.Showing ?? "").Contains("NEW OBJECTIVE") && ObjectiveAlert.Showing.Contains(objectives.Objective), 2f,
+            "The end of the wreck scan didn't announce the first objective as new: " + (ObjectiveAlert.Showing ?? "nothing showing"));
         var station = UnityEngine.Object.FindObjectsByType<RechargeStation>(FindObjectsSortMode.None).OrderBy(s => Vector3.Distance(s.Focus, crash)).First();
         energy.Consume(energy.MaxEnergy * 0.6f);
         Teleport(station.Focus + (crash - station.Focus).normalized * 2f - Vector3.up * 1.2f, station.Focus);
@@ -177,6 +229,24 @@ public static class SunkenFreighterValidation
         station.Interact(player);
         yield return Until(() => energy.Energy01 > 0.99f, 5f, "The crash site station didn't recharge the robot");
         CaptureLit("03-crash-site", crash + Vector3.up * 3f - Vector3.forward * 4f, first.transform.position);
+
+        // Going ahead too early: the engine room and the vents each warn that they come later, and say what's first.
+        foreach (var (area, at, look) in new[] { ("The engine room", S(-37f, 5.4f, -5f), S(-50f, 6f, -5f)), ("The vents", S(-59.4f, 18.2f, -2.1f), S(-55f, 18.2f, 2f)) })
+        {
+            yield return Until(() => ObjectiveAlert.Showing == null, 8f, "A banner was still up before going into " + area);
+            Teleport(at, look);
+            yield return Until(() => (ObjectiveAlert.Showing ?? "").Contains("TOO FAR AHEAD"), 2f, area + " didn't warn that it comes later");
+            Require(ObjectiveAlert.Showing.Contains(area + " comes later") && ObjectiveAlert.Showing.Contains(objectives.Objective),
+                area + "'s warning should say it comes later and give the objective: " + ObjectiveAlert.Showing);
+            if (area == "The engine room")
+            {
+                yield return Wait(0.5f);
+                Capture("03b-too-far-ahead");
+            }
+            Teleport(crash - Vector3.up * 0.9f, crash + Vector3.forward * 10f);
+            yield return Wait(0.3f);
+        }
+        yield return Until(() => ObjectiveAlert.Showing == null, 8f, "The warning banner didn't go away");
 
         // Cargo hold: the container with code A opens only once scanned.
         var container = UnityEngine.Object.FindFirstObjectByType<CargoContainer>();
@@ -189,6 +259,10 @@ public static class SunkenFreighterValidation
         yield return Until(() => Offered() == container, 2f, "The F prompt didn't offer the scanned container");
         container.Interact(player);
         Require(progress.Has(FreighterFlags.FragmentA), "Opening the container didn't give code A");
+        yield return Until(() => (ObjectiveAlert.Showing ?? "").Contains("NEW OBJECTIVE") && ObjectiveAlert.Showing.Contains(objectives.Objective), 2f,
+            "No !! NEW OBJECTIVE !! banner for the new objective: " + objectives.Objective);
+        yield return Wait(0.5f);
+        Capture("04a-new-objective");
         yield return Wait(1.2f);
         Require(container.transform.Find("Data tablet").gameObject.activeSelf, "The data tablet didn't show");
         Require(objectives.KnownCode.Contains(objectives.FragmentA), "The objective panel doesn't show code A: " + objectives.KnownCode);
@@ -231,21 +305,25 @@ public static class SunkenFreighterValidation
         yield return Wait(1.5f);
         Require(door.Open < 0.05f, "The captain's door opened while locked");
 
-        // Engine room: the LIGHT goes out, and comes back on the way out.
+        // Engine room: dark, but the LIGHT works there (and stays on through it).
+        var dark = UnityEngine.Object.FindFirstObjectByType<BlackoutZone>();
+        Require(dark != null, "The engine room has no BlackoutZone");
         energy.Restore(energy.MaxEnergy);
         Teleport(S(-24f, 5.4f, 0f), S(-40f, 5f, 0f));
-        flashlight.SetOn(true);
+        flashlight.SetOn(false);
         yield return Wait(0.2f);
         Teleport(S(-37f, 5.4f, -5f), S(-50f, 6f, -5f));
-        yield return Until(() => flashlight.Suppressed, 2f, "The engine room didn't put the LIGHT out");
-        Require(!flashlight.IsOn, "The LIGHT stayed on in the blackout");
-        flashlight.Use();
-        Require(!flashlight.IsOn, "The LIGHT could be switched on in the blackout");
-        yield return Wait(0.5f);
-        Capture("07-engine-room-blackout");
+        yield return Until(() => dark.RobotInside && dark.AmbientShown < 0.2f, 3f, "The engine room didn't go dark");
+        Require(!flashlight.Suppressed, "The engine room still puts the LIGHT out");
+        Require(HudToast.Showing != "ENGINE ROOM", "The engine room still says the LIGHT is offline");
+        Require(flashlight.Use() && flashlight.IsOn, "The LIGHT wouldn't come on in the engine room");
+        yield return Wait(0.6f);
+        Require(flashlight.IsOn && !flashlight.Suppressed, "The LIGHT went out in the engine room");
+        Capture("07-engine-room-dark");
         CaptureLit("07b-engine-room", S(-34f, 8.5f, 8f), S(-55f, 4f, -3f));
         Teleport(S(-26f, 5.4f, 0f), S(-14f, 5f, 0f));
-        yield return Until(() => !flashlight.Suppressed && flashlight.IsOn, 2f, "The LIGHT didn't come back on leaving the engine room");
+        yield return Until(() => !dark.RobotInside && dark.AmbientShown > 0.99f, 3f, "The dark didn't lift leaving the engine room");
+        Require(flashlight.IsOn, "The LIGHT went out leaving the engine room");
         flashlight.SetOn(false);
 
         // The access panel: a wrong code is turned down, the right one opens the captain's door.
@@ -293,27 +371,30 @@ public static class SunkenFreighterValidation
         yield return Until(() => door.Open > 0.95f, 4f, "The unlocked captain's door didn't open");
         CaptureLit("11-captains-door", vestibule + Vector3.up * 1.2f - door.transform.forward * 1f, door.transform.position + door.transform.forward * 6f + Vector3.up * 1.5f);
 
-        // The exit and the window wait for the quest piece.
+        // The exit and the window wait for the Artifact.
         var exit = UnityEngine.Object.FindFirstObjectByType<LevelExit>();
         Require(exit.Destination == "UnderwaterCity" && Application.CanStreamedLevelBeLoaded(exit.Destination), "The exit should lead to the Underwater City");
         Teleport(exit.GetComponent<Collider>().bounds.center - Vector3.up * 0.9f, S(-50f, 25f, 0f));
-        yield return Until(() => HudToast.Showing == "NOT YET", 2f, "The exit didn't say the quest piece is still needed");
-        Require(!SaveGameService.Instance.IsLoading, "The exit left without the quest piece");
+        yield return Until(() => HudToast.Showing == "NOT YET", 2f, "The exit didn't say the Artifact is still needed");
+        Require(!SaveGameService.Instance.IsLoading && !ExitCutscene.IsPlaying, "The exit left without the Artifact");
+        Require(objectives.Objective.Contains("Artifact"), "The objective should name the Artifact: " + objectives.Objective);
         energy.Restore(energy.MaxEnergy);
         Teleport(S(-44.2f, 24.7f, 0f), S(-40.1f, 25.3f, 0f));
         yield return Wait(2.6f);
-        Require(!window.Breakable, "The bridge window could be broken before the quest piece was taken");
+        Require(!window.Breakable, "The bridge window could be broken before the Artifact was taken");
         Require(boost.Use(), "BOOST wouldn't fire at the window");
         yield return Wait(1f);
-        Require(!window.IsBroken, "The bridge window broke before the quest piece was taken");
+        Require(!window.IsBroken, "The bridge window broke before the Artifact was taken");
 
-        // The quest piece.
+        // The Artifact.
         var piece = UnityEngine.Object.FindFirstObjectByType<QuestPiece>();
         Teleport(S(-46f, 23.4f, -1.8f), piece.Focus);
-        yield return Until(() => Offered() == piece, 2f, "The F prompt didn't offer the quest piece");
+        yield return Until(() => Offered() == piece, 2f, "The F prompt didn't offer the Artifact");
+        Require(piece.Prompt == "RECOVER ARTIFACT", "The F prompt should say RECOVER ARTIFACT: " + piece.Prompt);
         CaptureLit("12-captains-deck", S(-53f, 26f, -6f), piece.Focus);
         piece.Interact(player);
-        Require(progress.Has(FreighterFlags.QuestPiece) && objectives.Objective.Contains("window"), "Taking the quest piece didn't move the objective on");
+        Require(progress.Has(FreighterFlags.QuestPiece) && objectives.Objective.Contains("window"), "Taking the Artifact didn't move the objective on");
+        yield return Until(() => HudToast.Showing == "ARTIFACT", 4f, "Taking the Artifact should say so: " + HudToast.Showing);
 
         // A reload puts every piece back as it was saved.
         var saved = new List<string>();
@@ -328,16 +409,94 @@ public static class SunkenFreighterValidation
         Require(grate.IsBroken && !window.IsBroken && container.IsOpen && locker.Solved && locker.Taken && panel.Unlocked && piece.Recovered && boxes.All(b => b.Charged),
             "Loading the saved progress didn't restore the pieces");
 
-        // Out through the window, which carries the robot on into the exit: stop as soon as the next area starts
-        // loading, before it autosaves.
+        // Out through the window, which carries the robot on into the exit and its cutscene.
         energy.Restore(energy.MaxEnergy);
         Teleport(S(-44.2f, 24.7f, 0f), S(-40.1f, 25.3f, 0f));
         yield return Wait(2.6f);
-        Require(window.Breakable, "The bridge window should give way once the quest piece is taken");
+        Require(window.Breakable, "The bridge window should give way once the Artifact is taken");
         Require(boost.Use(), "BOOST wouldn't fire at the window");
-        yield return Until(() => window.IsBroken, 2f, "BOOST didn't break the bridge window after the quest piece");
-        yield return Until(() => SaveGameService.Instance.IsLoading, 3f, "BOOSTing out through the window didn't reach the exit to the Underwater City");
-        Debug.Log("SUNKEN_FREIGHTER: exit started loading " + exit.Destination);
+        yield return Until(() => window.IsBroken, 2f, "BOOST didn't break the bridge window after the Artifact");
+        yield return ExitToCity(exit);
+    }
+
+    /// <summary>
+    /// The exit cutscene: the controls and HUD go and the robot turns to its heading; the voice says a city is near;
+    /// the robot swims off that way and the screen goes black before the Underwater City starts loading. The travel
+    /// starts a save session: it's switched off at once, so the city's arrival autosave never touches the player's
+    /// save. Then the city fades in with the robot there and in control.
+    /// </summary>
+    static IEnumerator ExitToCity(LevelExit exit)
+    {
+        var cutscene = exit.GetComponent<ExitCutscene>();
+        Require(cutscene != null && cutscene.Heading != null, "The exit has no cutscene, or the cutscene no heading");
+        yield return Until(() => ExitCutscene.IsPlaying, 3f, "BOOSTing out through the window didn't start the exit cutscene");
+        Require(!SaveGameService.Instance.IsLoading, "The exit loaded the next area straight away, without the cutscene");
+        yield return null;
+        Require(player.OnAutopilot && !wheel.enabled && player.LookBlocked, "The exit cutscene didn't take the controls");
+        var shown = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
+            .Where(c => c.isRootCanvas && c.enabled && c.sortingOrder < 100 && c.GetComponentsInChildren<UnityEngine.UI.Graphic>().Any(g => g.enabled && g.color.a > 0.05f))
+            .Select(c => c.name).ToArray();
+        Require(shown.Length == 0, "The exit cutscene left the HUD up: " + string.Join(", ", shown));
+
+        yield return Until(() => MissionBriefing.Playing == SoundId.CityBriefing, 4f, "The exit cutscene's voice didn't start (stage " + ExitCutscene.Stage + ")");
+        var heard = new List<string>();
+        string line = "";
+        bool voiceShot = false;
+        for (float started = Time.time; MissionBriefing.IsPlaying; )
+        {
+            Require(Time.time - started < 15f, "The exit cutscene's voice didn't end");
+            Require(player.OnAutopilot, "The robot came off autopilot during the voice");
+            string now = MissionBriefing.Subtitle ?? "";
+            if (now.Length > 0 && !now.StartsWith(line)) heard.Add(line);
+            if (now.Length > 0) line = now;
+            if (!voiceShot && MissionBriefing.Clock > 6f)
+            {
+                Capture("13-exit-cutscene-voice");
+                voiceShot = true;
+            }
+            yield return null;
+        }
+        heard.Add(line);
+        Debug.Log("SUNKEN_FREIGHTER: the exit cutscene said: " + string.Join(" / ", heard));
+        Require(heard.Any(l => l.Contains("underwater city")), "The exit cutscene should say there's an underwater city nearby: " + string.Join(" / ", heard));
+
+        Vector3 setOff = player.transform.position;
+        yield return Until(() => ExitCutscene.Stage == "Swim", 2f, "The robot didn't swim off after the voice (stage " + ExitCutscene.Stage + ")");
+        Vector3 toward = cutscene.Way(setOff);
+        yield return Wait(1.2f);
+        Require(player.Mode == UnderwaterSwimController.MovementMode.Swim && player.OnAutopilot, "The robot isn't swimming on autopilot: " + player.Mode);
+        Vector3 moved = player.transform.position - setOff;
+        // The jets spin up for half a second and then accelerate: a couple of metres by now, and over 20 by the fade.
+        Require(Vector3.Dot(moved, toward) > 2f, "The robot didn't swim off toward the city: moved " + moved);
+        Capture("14-exit-cutscene-swim");
+        yield return Until(() => ScreenFade.Alpha > 0.4f && ScreenFade.Alpha < 0.9f, 4f, "The screen didn't start fading to black");
+        Capture("15-exit-cutscene-fading");
+        Require(!SaveGameService.Instance.IsLoading, "The next area started loading before the screen was black");
+        yield return Until(() => SaveGameService.Instance.IsLoading, 4f, "The exit cutscene didn't travel on once the screen was black");
+        // Before the city's arrival autosave: this check mustn't write the player's save.
+        foreach (string field in new[] { "sessionActive", "saveOnArrival" })
+            typeof(SaveGameService).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(SaveGameService.Instance, false);
+        Require(ScreenFade.Alpha >= 1f, "The next area started loading before the screen was fully black: " + ScreenFade.Alpha);
+        float swum = Vector3.Distance(setOff, player.transform.position);
+        Require(swum > 20f, "The robot only swam " + swum.ToString("0.0") + " m before the fade");
+        Debug.Log("SUNKEN_FREIGHTER: the robot swam " + swum.ToString("0.0") + " m toward the city; loading " + exit.Destination);
+
+        // The city: still black while it loads, then fading in with the robot there and in control.
+        yield return Until(() => !SaveGameService.Instance.IsLoading && SceneManager.GetActiveScene().name == "UnderwaterCity", 30f, "The Underwater City didn't load");
+        Require(ScreenFade.Showing && ScreenFade.Alpha > 0.9f, "The screen wasn't black as the city appeared: " + ScreenFade.Alpha);
+        Require(!ExitCutscene.IsPlaying, "The exit cutscene was still playing in the city");
+        yield return Until(() => ScreenFade.Alpha > 0.2f && ScreenFade.Alpha < 0.8f, 3f, "The city didn't start fading in");
+        player = UnityEngine.Object.FindFirstObjectByType<UnderwaterSwimController>();
+        Require(player != null && player.gameObject.scene.name == "UnderwaterCity", "No robot in the Underwater City");
+        view = player.GetComponentInChildren<Camera>() ?? Camera.main;
+        Capture("16-city-fading-in");
+        yield return Until(() => !ScreenFade.Showing, 3f, "The city didn't finish fading in");
+        Require(player.enabled && !player.OnAutopilot && !player.LookBlocked && player.GetComponent<AbilityWheel>().enabled,
+            "The robot wasn't in control in the city");
+        Require(!SaveGameService.Instance.SessionActive, "The check left a save session running in the city");
+        yield return Wait(1f);
+        Capture("17-city-arrival");
+        Debug.Log("SUNKEN_FREIGHTER: arrived in the Underwater City at " + player.transform.position);
     }
 
     /// <summary>
@@ -351,6 +510,44 @@ public static class SunkenFreighterValidation
     {
         Vector3 at = box.transform.position + box.transform.forward * 3f;
         Teleport(at - Vector3.up * 1.2f, box.transform.position);
+    }
+
+    /// <summary>
+    /// Brings the fish after the robot with a loud noise beside it in its room, then puts the robot outside the room, the
+    /// given way: the fish must let it go at once, pay it no attention out there (noise and all) and keep its whole body
+    /// in the room. The other fish is kept out of it.
+    /// </summary>
+    static IEnumerator LeaveRoom(RoamingFish fish, RoamingFish other, Vector3 outside, string way)
+    {
+        other.gameObject.SetActive(false);
+        Require(!fish.InTerritory(outside + Vector3.up * 1.2f), "The spot " + way + " is inside " + fish.name + "'s room");
+        Require(!InsideWall(outside + Vector3.up * 1.2f, 0.9f), "The spot " + way + " is inside a wall");
+        Vector3 beside = Vector3.zero;
+        bool found = false;
+        foreach (Vector3 offset in new[] { fish.transform.right * 5f, -fish.transform.right * 5f, Vector3.up * 4.5f, Vector3.down * 4.5f, -fish.transform.forward * 7f })
+        {
+            beside = fish.transform.position + offset;
+            if (fish.InTerritory(beside) && !InsideWall(beside, 1f)) { found = true; break; }
+        }
+        Require(found, "Nowhere clear beside " + fish.name + " at " + fish.transform.position);
+        Teleport(beside - Vector3.up * 1.2f, fish.transform.position);
+        yield return Wait(0.1f);
+        RobotNoise.Make(player.transform.position, RobotNoise.BoostRadius);
+        Require(fish.IsHunting, fish.name + " didn't come for a loud noise beside it in its room");
+        yield return Wait(0.15f);
+        Teleport(outside, fish.transform.position);
+        yield return Until(() => !fish.IsHunting && !fish.IsSuspicious, 1f, fish.name + " kept after the robot " + way);
+        float until = Time.time + 6f, nextNoise = 0f;
+        while (Time.time < until)
+        {
+            if (Time.time >= nextNoise) { RobotNoise.Make(player.transform.position, RobotNoise.BoostRadius); nextNoise = Time.time + 1f; }
+            Require(!fish.IsHunting && !fish.IsSuspicious, fish.name + " came after the robot " + way + " (" + fish.State + ")");
+            Vector3 tail = fish.transform.position - fish.transform.forward * 2.5f;
+            Require(fish.InTerritory(fish.Head) && fish.InTerritory(tail), fish.name + " swam out of its room, to " + fish.transform.position);
+            yield return null;
+        }
+        Debug.Log("SUNKEN_FREIGHTER: " + fish.name + " let the robot go " + way + " and kept to its room.");
+        other.gameObject.SetActive(true);
     }
 
     static bool InsideWall(Vector3 point, float radius)
@@ -385,7 +582,7 @@ public static class SunkenFreighterValidation
         Directory.CreateDirectory(folder);
         foreach (Canvas canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
         {
-            if (!canvas.isRootCanvas || canvas.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+            if (!canvas.isRootCanvas || canvas.renderMode == RenderMode.WorldSpace) continue;
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = view;
             canvas.planeDistance = view.nearClipPlane + 0.05f + canvas.sortingOrder * 0.0001f;

@@ -25,6 +25,13 @@ public enum SoundId
     MetalHit, MetalClang, WallBreak, Debris, GlassBreak,
     // Ambience
     AmbWater, AmbDeep, AmbCity, AmbRumble, EngineRoomRumble, WreckGroan, DarkSting, BubblesLoop,
+    // Added later: kept at the end so the values saved in the library and scenes stay the same.
+    // Objective news, and the internal system's transmission after the crash.
+    ObjectiveAlert, TransmissionOpen, TransmissionClose, MissionBriefing, WhaleCall,
+    // The scout ship's crash in the Shallows intro: through the surface, then into the seabed.
+    ShipSplash, ShipCrash,
+    // Level 2's transmissions: the wreck scan on arrival, and the city ahead on leaving.
+    FreighterBriefing, CityBriefing,
 }
 
 /// <summary>Which volume a sound follows. Interface sounds are never muffled by the water.</summary>
