@@ -164,7 +164,12 @@ public static class HudStyle
             AddImage(Stretch(CreateRect("Shadow", Shadow)), RoundedSprite(6, 0f)).color = KeyShadow;
             Face = CreateRect(name + " Key", parent);
             faceImage = AddImage(Stretch(CreateRect("Face", Face)), RoundedSprite(6, 0f));
-            AddText(Stretch(CreateRect("Label", Face)), font, fontSize, label, Ink, TextAnchor.MiddleCenter);
+            Text text = AddText(Stretch(CreateRect("Label", Face), -2f), font, fontSize, label, Ink, TextAnchor.MiddleCenter);
+            // Rebound keys can have long names; shrink them to fit the key rather than spill past it.
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 5;
+            text.resizeTextMaxSize = fontSize;
         }
 
         /// <summary>Places the key by its top-left corner; the shadow sits KeyTravel below it.</summary>

@@ -32,6 +32,8 @@ public sealed class GameplaySaveMenu : MonoBehaviour
     private void Update()
     {
         if (SaveGameService.Instance.IsLoading) return;
+        // A panel such as the code keypad uses Esc to close itself.
+        if (InteractionPrompt.PanelOwnsInput) { ignoreToggleUntilReleased = true; return; }
         bool toggle = (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false) || (Gamepad.current?.startButton.wasPressedThisFrame ?? false);
         if (ignoreToggleUntilReleased)
         {

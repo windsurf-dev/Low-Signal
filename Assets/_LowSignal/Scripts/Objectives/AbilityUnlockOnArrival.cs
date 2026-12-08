@@ -34,6 +34,10 @@ public class AbilityUnlockOnArrival : MonoBehaviour
         if (!areaReady) Ready(gameObject.scene);
     }
 
+    /// <summary>Hints are written with the default TAB; show whichever key the ability wheel is bound to now.</summary>
+    private static string WithWheelKey(string text) =>
+        System.Text.RegularExpressions.Regex.Replace(text ?? "", @"\bTAB\b", GameControls.GetBindingLabel(GameControls.Action.Hub));
+
     private void Ready(Scene scene)
     {
         if (scene != gameObject.scene) return;
@@ -41,6 +45,6 @@ public class AbilityUnlockOnArrival : MonoBehaviour
         var wheel = FindFirstObjectByType<AbilityWheel>();
         if (wheel == null || !wheel.Unlock(ability)) return;
         UnlockedHere = true;
-        HudToast.Show("NEW ABILITY", AbilityNames.Label(ability), hint, Cyan, noticeSeconds, AbilityIcons.For(ability));
+        HudToast.Show("NEW ABILITY", AbilityNames.Label(ability), WithWheelKey(hint), Cyan, noticeSeconds, AbilityIcons.For(ability));
     }
 }

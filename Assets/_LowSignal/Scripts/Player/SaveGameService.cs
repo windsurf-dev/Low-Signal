@@ -244,6 +244,7 @@ public sealed class SaveGameService : MonoBehaviour
         foreach (var item in InScene<PickupItem>(scene)) snapshot.items.Add(item.CaptureSaveState());
         foreach (var guardian in InScene<ShallowsFishBoss>(scene)) snapshot.guardians.Add(guardian.CaptureSaveState());
         BlueprintCache.CaptureDownloaded(scene, snapshot.blueprints);
+        LevelProgress.Capture(scene, snapshot.progress);
         session.scenes.RemoveAll(s => s.scenePath == scene.path);
         session.scenes.Add(snapshot);
     }
@@ -259,6 +260,7 @@ public sealed class SaveGameService : MonoBehaviour
         foreach (var guardianState in state.guardians)
             if (guardians.TryGetValue(guardianState.id, out var guardian)) guardian.RestoreSaveState(guardianState);
         BlueprintCache.RestoreDownloaded(scene, state.blueprints);
+        LevelProgress.Restore(scene, state.progress);
         // The inventory holds this scene's items, so it comes back whenever the scene does, not only on a load.
         player.GetComponent<PlayerInventory>()?.RestoreSaveState(state.player, items);
         if (restorePlayer)

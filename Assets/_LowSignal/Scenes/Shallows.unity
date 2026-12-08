@@ -95817,7 +95817,7 @@ GameObject:
   - component: {fileID: 1080538717}
   - component: {fileID: 1080538716}
   m_Layer: 0
-  m_Name: Cave exit to UnderwaterCity
+  m_Name: Cave exit to DeepReach
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95851,7 +95851,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShallowsCaveExit
   boss: {fileID: 1947768474}
-  destinationScene: UnderwaterCity
+  destinationScene: DeepReach
 --- !u!54 &1080538717
 Rigidbody:
   m_ObjectHideFlags: 0

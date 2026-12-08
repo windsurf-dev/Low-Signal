@@ -48,7 +48,33 @@ public class Flashlight : MonoBehaviour, IRobotAbility
     public AbilityId Id => AbilityId.Light;
     public bool IsOn => beam != null && beam.enabled;
     public bool IsActive => IsOn;
-    public string Status => IsOn ? "ON" : "OFF";
+    public string Status => Suppressed ? "OFFLINE" : IsOn ? "ON" : "OFF";
+    /// <summary>The beam itself, for things that react to being lit (such as the freighter's light boxes).</summary>
+    public Light Beam => beam;
+
+    /// <summary>
+    /// While true the light is out and can't be switched on (a BlackoutZone). Lifting it switches the light back on if
+    /// it was on when the blackout began.
+    /// </summary>
+    public bool Suppressed
+    {
+        get => suppressed;
+        set
+        {
+            if (value == suppressed) return;
+            suppressed = value;
+            if (suppressed)
+            {
+                onBeforeBlackout = IsOn;
+                SetOn(false);
+            }
+            else if (onBeforeBlackout)
+                SetOn(true);
+        }
+    }
+
+    private bool suppressed;
+    private bool onBeforeBlackout;
 
     private void Awake()
     {
@@ -128,6 +154,7 @@ public class Flashlight : MonoBehaviour, IRobotAbility
         bool wasOn = IsOn;
         SetOn(!wasOn);
         // Turning on with an empty battery does nothing.
+        if (IsOn != wasOn) GameAudio.Play(IsOn ? SoundId.LightOn : SoundId.LightOff, transform.position);
         return IsOn != wasOn;
     }
 
@@ -137,8 +164,8 @@ public class Flashlight : MonoBehaviour, IRobotAbility
     {
         if (beam == null)
             return;
-        // An empty battery cannot power the light.
-        if (on && (energySource == null || !energySource.HasEnergy))
+        // An empty battery cannot power the light, and nothing can in a blackout.
+        if (on && (energySource == null || !energySource.HasEnergy || suppressed))
             on = false;
         beam.enabled = on;
         if (glow != null)

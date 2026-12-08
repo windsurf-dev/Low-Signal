@@ -31,6 +31,24 @@ public sealed class HudMenuButton : Button
         DoStateTransition(currentSelectionState, true);
     }
 
+    public override void OnSelect(BaseEventData eventData)
+    {
+        base.OnSelect(eventData);
+        if (IsInteractable()) GameAudio.PlayUI(SoundId.UiHover);
+    }
+
+    public override void OnPointerClick(PointerEventData eventData)
+    {
+        if (IsInteractable() && eventData.button == PointerEventData.InputButton.Left) GameAudio.PlayUI(SoundId.UiClick);
+        base.OnPointerClick(eventData);
+    }
+
+    public override void OnSubmit(BaseEventData eventData)
+    {
+        if (IsInteractable()) GameAudio.PlayUI(SoundId.UiClick);
+        base.OnSubmit(eventData);
+    }
+
     public override void OnPointerEnter(PointerEventData eventData)
     {
         base.OnPointerEnter(eventData);

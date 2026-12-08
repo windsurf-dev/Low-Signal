@@ -331,19 +331,8 @@ public static partial class UnderwaterCityBuilder
         var light=obj.gameObject.AddComponent<Light>();light.type=LightType.Point;light.color=color;light.intensity=intensity;light.range=range;
     }
 
-    static void Atmosphere()
-    {
-        RenderSettings.skybox=null;
-        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
-        RenderSettings.fogColor=new Color(.01f,.03f,.035f);RenderSettings.fogDensity=.028f;
-        RenderSettings.ambientMode=AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor=new Color(.07f,.115f,.11f);
-        RenderSettings.ambientEquatorColor=new Color(.04f,.065f,.06f);
-        RenderSettings.ambientGroundColor=new Color(.02f,.03f,.025f);
-        var sun=Group("Filtered light from surface");sun.rotation=Quaternion.Euler(58,-35,0);
-        var light=sun.gameObject.AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(.65f,.83f,.76f);light.intensity=.3f;light.shadows=LightShadows.Soft;
-        RenderSettings.sun=light;
-    }
+    // Pitch black, with no light from the surface (see UnderwaterCityDarkness).
+    static void Atmosphere() => DarkRenderSettings();
 
     static void Player()
     {
@@ -355,6 +344,7 @@ public static partial class UnderwaterCityBuilder
         var cam=camera.gameObject.AddComponent<Camera>();cam.nearClipPlane=.1f;cam.farClipPlane=420;cam.fieldOfView=72;
         cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=RenderSettings.fogColor;
         camera.gameObject.AddComponent<AudioListener>();
+        player.gameObject.AddComponent<RobotGlow>();
         var swim=player.gameObject.AddComponent<UnderwaterSwimController>();
         var so=new SerializedObject(swim);so.FindProperty("viewTransform").objectReferenceValue=camera;so.ApplyModifiedPropertiesWithoutUndo();
     }
@@ -455,13 +445,15 @@ public static partial class UnderwaterCityBuilder
     {
         bool fog=RenderSettings.fog;
         if(overview) RenderSettings.fog=false;
+        // The city is pitch black; light it evenly for these layout previews only.
+        Color ambient=RenderSettings.ambientLight;RenderSettings.ambientLight=new Color(.45f,.5f,.5f);
         camera.transform.position=position;camera.transform.LookAt(target);
         var rt=new RenderTexture(1280,800,24);camera.targetTexture=rt;
         camera.Render();RenderTexture.active=rt;
         var image=new Texture2D(1280,800,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,1280,800),0,0);image.Apply();
         File.WriteAllBytes("Previews/"+name+".png",image.EncodeToPNG());
         camera.targetTexture=null;RenderTexture.active=null;UnityEngine.Object.DestroyImmediate(image);UnityEngine.Object.DestroyImmediate(rt);
-        RenderSettings.fog=fog;
+        RenderSettings.fog=fog;RenderSettings.ambientLight=ambient;
     }
 
     const float CarRoadHeight = .175f;

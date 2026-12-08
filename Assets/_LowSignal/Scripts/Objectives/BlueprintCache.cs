@@ -1,16 +1,16 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using static HudStyle;
 
 /// <summary>
-/// A hidden data cache holding one blueprint (placeholder art for now: a dark crate with a faint screen). It glows only
-/// faintly until a SONAR BLAST ping reaches it (SonarBlast.Pinged); then it lights up and gets a cyan BLUEPRINT
-/// marker on the HUD for a while, even through walls. The robot downloads it by holding the interact key next to it;
+/// A hidden collectible holding one blueprint, found with the SCANNER: its ScanTarget (`signal`) gets a SIGNAL marker on
+/// the HUD when a sweep reaches it. It comes in two looks: a lure beacon, whose light (`lure`, a LureGlow) is made to look
+/// like an angler fish's lure, so a light in the dark may be either; and a data case, whose screen (`glowParts`) glows
+/// faintly until a scan lights it up for a while. The robot downloads it by holding the interact key next to it;
 /// BlueprintTracker in the same area handles that and counts progress. Downloaded caches go dark, stay downloaded in
-/// saves (SaveGameService calls CaptureDownloaded and RestoreDownloaded), and are no longer found by the sonar.
+/// saves (SaveGameService calls CaptureDownloaded and RestoreDownloaded), and are no longer picked up by the scanner.
 /// </summary>
 [DisallowMultipleComponent]
 public class BlueprintCache : MonoBehaviour
@@ -24,17 +24,21 @@ public class BlueprintCache : MonoBehaviour
 
     [Tooltip("What the blueprint is, shown when it is downloaded.")]
     [SerializeField] private string blueprintName = "Blueprint";
+    [Tooltip("What the SCANNER picks up. Switched off once downloaded.")]
+    [SerializeField] private ScanTarget signal;
+    [Tooltip("A lure beacon's light; it goes dark once downloaded.")]
+    [SerializeField] private LureGlow lure;
     [Tooltip("Renderers that glow, such as the screen and status lamp. Their materials need emission on.")]
     [SerializeField] private Renderer[] glowParts = Array.Empty<Renderer>();
     [Tooltip("Optional light that glows with the screen.")]
     [SerializeField] private Light lamp;
     [SerializeField] private Color glowColor = new Color(0.15f, 0.88f, 1f);
-    [Tooltip("Glow before the sonar has found it, as a fraction of full: faint, so it is hard to spot by eye.")]
+    [Tooltip("Glow before a scan has found it, as a fraction of full: faint, so it is hard to spot by eye.")]
     [SerializeField, Range(0f, 1f)] private float idleGlow = 0.12f;
-    [Tooltip("Seconds the cache stays lit and marked on the HUD after a ping finds it.")]
+    [Tooltip("Seconds the glow parts stay lit after a scan finds it.")]
     [SerializeField, Min(1f)] private float revealSeconds = 15f;
-    [Tooltip("Where its HUD marker points, from the cache's origin.")]
-    [SerializeField] private Vector3 markerOffset = new Vector3(0f, 0.9f, 0f);
+    [Tooltip("Where the robot reaches to download it, from its origin.")]
+    [SerializeField] private Vector3 reachPoint = new Vector3(0f, 0.3f, 0f);
 
     private MaterialPropertyBlock block;
     private float lampIntensity = 1f;
@@ -43,8 +47,12 @@ public class BlueprintCache : MonoBehaviour
     public string BlueprintName => blueprintName;
     public bool IsDownloaded { get; private set; }
     public bool IsRevealed => !IsDownloaded && Time.time < revealedUntil;
-    /// <summary>Where the robot reaches to download it: the middle of the crate.</summary>
-    public Vector3 Centre => transform.position + transform.up * 0.3f;
+    /// <summary>Where the robot reaches to download it.</summary>
+    public Vector3 Centre => transform.TransformPoint(reachPoint);
+    /// <summary>What the SCANNER picks up, if anything.</summary>
+    public ScanTarget Signal => signal;
+    /// <summary>Whether it is a lure beacon, made to look like an angler's lure.</summary>
+    public bool LooksLikeLure => lure != null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -62,34 +70,21 @@ public class BlueprintCache : MonoBehaviour
     private void OnEnable()
     {
         All.Add(this);
-        SonarBlast.Pinged += OnPing;
+        if (signal != null) signal.Scanned += Reveal;
         UpdateGlow();
     }
 
     private void OnDisable()
     {
         All.Remove(this);
-        SonarBlast.Pinged -= OnPing;
+        if (signal != null) signal.Scanned -= Reveal;
     }
 
-    private void OnPing(SonarPing ping)
-    {
-        if (IsDownloaded || !ping.Reaches(transform.position)) return;
-        StartCoroutine(RevealAfter(ping.DelayTo(transform.position)));
-    }
-
-    private IEnumerator RevealAfter(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        Reveal();
-    }
-
-    /// <summary>Lights the cache and marks it on the HUD, as a sonar ping does.</summary>
+    /// <summary>Lights up its glow parts for a while, as a scan does.</summary>
     public void Reveal()
     {
         if (IsDownloaded) return;
         revealedUntil = Time.time + revealSeconds;
-        WorldMarkerLayer.Mark(transform, markerOffset, Cyan, revealSeconds, "BLUEPRINT");
     }
 
     /// <summary>Downloads the blueprint: the cache goes dark and AnyDownloaded is raised.</summary>
@@ -104,11 +99,9 @@ public class BlueprintCache : MonoBehaviour
     public void SetDownloaded(bool downloaded)
     {
         IsDownloaded = downloaded;
-        if (downloaded)
-        {
-            revealedUntil = -1f;
-            WorldMarkerLayer.Clear(transform);
-        }
+        if (downloaded) revealedUntil = -1f;
+        if (signal != null) signal.enabled = !downloaded;
+        if (lure != null) lure.Lit = !downloaded;
         UpdateGlow();
     }
 
@@ -155,6 +148,6 @@ public class BlueprintCache : MonoBehaviour
     private void OnDrawGizmos()
     {
         Gizmos.color = IsDownloaded ? Color.grey : Color.cyan;
-        Gizmos.DrawWireCube(Centre, new Vector3(1f, 0.7f, 0.7f));
+        Gizmos.DrawWireSphere(Centre, 0.5f);
     }
 }

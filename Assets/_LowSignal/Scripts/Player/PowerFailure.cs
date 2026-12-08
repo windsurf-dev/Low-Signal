@@ -54,6 +54,7 @@ public class PowerFailure : MonoBehaviour
     private float warningAmount;
     private bool dead;
     private float deadFor;
+    private float nextAlarm;
 
     public bool IsDead => dead;
 
@@ -100,7 +101,14 @@ public class PowerFailure : MonoBehaviour
             Die();
             return;
         }
+        bool warned = warning;
         warning = warning ? energy <= warningThreshold + clearMargin : energy <= warningThreshold;
+        // The alarm sounds as the warning comes on, then again now and then while it lasts.
+        if (warning && (!warned || Time.unscaledTime >= nextAlarm) && !SaveGameService.IsPaused)
+        {
+            GameAudio.PlayUI(SoundId.LowEnergyAlarm);
+            nextAlarm = Time.unscaledTime + 4f;
+        }
         warningAmount = Mathf.MoveTowards(warningAmount, warning ? 1f : 0f, Time.unscaledDeltaTime / fadeSeconds);
         volume.weight = SmoothStep01(warningAmount);
         UpdateWarning(energy);
@@ -149,6 +157,7 @@ public class PowerFailure : MonoBehaviour
     private void Die()
     {
         dead = true;
+        GameAudio.Play(SoundId.PowerDown, transform.position);
         deadFor = 0f;
         warningGroup.alpha = 0f;
         volume.weight = 1f;

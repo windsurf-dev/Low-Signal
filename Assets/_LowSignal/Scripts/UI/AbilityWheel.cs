@@ -126,10 +126,9 @@ public class AbilityWheel : MonoBehaviour
     private void Update()
     {
         if (SaveGameService.InputBlockedThisFrame) return;
-        Keyboard keyboard = Keyboard.current;
         Mouse mouse = Mouse.current;
-        bool canUse = keyboard != null && Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
-        bool held = canUse && keyboard[wheelKey].isPressed;
+        bool canUse = Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
+        bool held = canUse && GameControls.IsHeld(GameControls.Action.Hub);
         if (held && !IsOpen)
             Open();
         else if (!held && IsOpen)
@@ -139,11 +138,13 @@ public class AbilityWheel : MonoBehaviour
         {
             // A virtual stick: mouse movement pushes the aim around, capped at the edge of the wheel.
             aim = Vector2.ClampMagnitude(aim + mouse.delta.ReadValue() / pointerTravel, 1f);
-            HighlightedIndex = aim.magnitude < deadZone ? -1 : SlotAt(aim);
+            int highlighted = aim.magnitude < deadZone ? -1 : SlotAt(aim);
+            if (highlighted != HighlightedIndex && highlighted >= 0) GameAudio.PlayUI(SoundId.WheelSelect);
+            HighlightedIndex = highlighted;
         }
-        else if (canUse && mouse != null && mouse.rightButton.wasPressedThisFrame)
+        else if (canUse && GameControls.WasPressedThisFrame(GameControls.Action.Activate))
         {
-            UseSelected();
+            if (!UseSelected()) GameAudio.PlayUI(SoundId.UiDenied);
         }
 
         openAmount = Mathf.MoveTowards(openAmount, IsOpen ? 1f : 0f, Time.unscaledDeltaTime / openSeconds);
@@ -243,6 +244,7 @@ public class AbilityWheel : MonoBehaviour
     private void Open()
     {
         IsOpen = true;
+        GameAudio.PlayUI(SoundId.WheelOpen);
         aim = Vector2.zero;
         HighlightedIndex = -1;
         if (!slowed)
@@ -263,6 +265,7 @@ public class AbilityWheel : MonoBehaviour
         HighlightedIndex = -1;
         if (!equip || choice < 0 || !abilities[choice].Usable)
             return;
+        if (SelectedIndex != choice) GameAudio.PlayUI(SoundId.UiClick);
         SelectedIndex = choice;
         AbilitySelected?.Invoke(abilities[choice]);
     }
