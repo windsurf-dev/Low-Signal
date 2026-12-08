@@ -701,6 +701,8 @@ MonoBehaviour:
   closeNoticeSeconds: 0.12
   farNoticeSeconds: 0.3
   forgetPerSecond: 0.5
+  beamNoticeSeconds: 0.9
+  lockOnWhenHunting: 1
   loseSightSeconds: 1.5
   investigateSeconds: 2
   searchSeconds: 3

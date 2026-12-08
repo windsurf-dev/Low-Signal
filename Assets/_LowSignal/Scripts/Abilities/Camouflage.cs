@@ -9,13 +9,13 @@ using static HudStyle;
 /// Attach to the Player. The CAMO ability: using it (right click with CAMO selected on the ability wheel) toggles a
 /// cloak. While it is on, the robot fades to a faint, rippling glass and the screen edges tint, and creatures
 /// (RoamingFish) cannot see it, unless it bumps right into one. It drains the shared energy (PlayerEnergy) while on and
-/// drops by itself when the battery empties, when the LIGHT is switched on, or when the robot pings its SONAR BLAST,
+/// drops by itself when the battery empties, when the LIGHT is switched on, or when the robot fires its CHAFF,
 /// because both give it away (turning the cloak on switches the light off). Each drop raises Broken and shows a toast.
 /// The ability is locked on the wheel until an area unlocks it (AbilityUnlockOnArrival in the UnderwaterCity).
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(PlayerEnergy))]
-public class Camouflage : MonoBehaviour, IRobotAbility
+public class Camouflage : MonoBehaviour, IRobotAbility, IToggledAbility
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
@@ -64,7 +64,7 @@ public class Camouflage : MonoBehaviour, IRobotAbility
     /// <summary>0 with the robot fully visible, 1 fully cloaked.</summary>
     public float Amount => amount;
     public string Status => IsOn ? "ON" : energySource == null || energySource.HasEnergy ? "OFF" : "NO POWER";
-    /// <summary>Why the cloak last dropped by itself (LIGHT, SONAR or NO POWER), or null.</summary>
+    /// <summary>Why the cloak last dropped by itself (LIGHT, CHAFF or NO POWER), or null.</summary>
     public string LastBreak { get; private set; }
     /// <summary>Raised when the cloak drops by itself, with the reason.</summary>
     public event Action<string> Broken;
@@ -77,11 +77,11 @@ public class Camouflage : MonoBehaviour, IRobotAbility
         BuildScreenEffect();
     }
 
-    private void OnEnable() => SonarBlast.Pinged += OnPing;
+    private void OnEnable() => Chaff.Deployed += OnChaff;
 
     private void OnDisable()
     {
-        SonarBlast.Pinged -= OnPing;
+        Chaff.Deployed -= OnChaff;
         IsOn = false;
         amount = 0f;
         ApplyLook();
@@ -110,6 +110,13 @@ public class Camouflage : MonoBehaviour, IRobotAbility
         return true;
     }
 
+    public void SwitchOff(bool quietly)
+    {
+        if (!IsOn) return;
+        if (quietly) IsOn = false;
+        else SetOn(false);
+    }
+
     public void SetOn(bool on)
     {
         if (on == IsOn) return;
@@ -129,7 +136,7 @@ public class Camouflage : MonoBehaviour, IRobotAbility
         GameAudio.Play(SoundId.CamoOff, transform.position);
         Broken?.Invoke(reason);
         string detail = reason == "LIGHT" ? "Your light gave you away"
-            : reason == "SONAR" ? "The sonar ping gave you away"
+            : reason == "CHAFF" ? "The chaff's flash gave you away"
             : "Out of energy";
         HudToast.Show("CAMO", "CLOAK DROPPED", detail, Amber, 2.5f);
     }
@@ -156,9 +163,9 @@ public class Camouflage : MonoBehaviour, IRobotAbility
         if (IsOn && energySource != null && !energySource.HasEnergy) Break("NO POWER");
     }
 
-    private void OnPing(SonarPing ping)
+    private void OnChaff(ChaffBurst burst)
     {
-        if (ping.Source != null && ping.Source.gameObject == gameObject) Break("SONAR");
+        if (burst.Source != null && burst.Source.gameObject == gameObject) Break("CHAFF");
     }
 
     // ---------- Look ----------

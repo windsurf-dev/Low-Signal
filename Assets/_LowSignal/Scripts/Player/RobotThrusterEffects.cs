@@ -21,6 +21,9 @@ public class RobotThrusterEffects : MonoBehaviour
     [Tooltip("Alpha-blended material for bubbles.")]
     [SerializeField] private Material softMaterial;
 
+    /// <summary>The additive glow material, for other effects that want to glow the same way (CHAFF's sparks).</summary>
+    public Material GlowMaterial => glowMaterial;
+
     [Header("Colours")]
     [SerializeField] private Color thrustColor = new Color(0.45f, 0.9f, 1f, 0.9f);
     [SerializeField] private Color washColor = new Color(0.35f, 0.8f, 1f, 0.22f);

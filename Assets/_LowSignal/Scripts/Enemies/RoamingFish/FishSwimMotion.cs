@@ -65,6 +65,33 @@ public class FishSwimMotion : MonoBehaviour
         if (mesh != null) Destroy(mesh);
     }
 
+    /// <summary>Whether it has eyes to look out of.</summary>
+    public bool HasEyes
+    {
+        get
+        {
+            foreach (Renderer eye in eyes) if (eye != null) return true;
+            return false;
+        }
+    }
+
+    /// <summary>The point between its eyes, in world space, or its own position if it has none.</summary>
+    public Vector3 EyesCentre
+    {
+        get
+        {
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            foreach (Renderer eye in eyes)
+            {
+                if (eye == null) continue;
+                sum += eye.transform.position;
+                count++;
+            }
+            return count > 0 ? sum / count : transform.position;
+        }
+    }
+
     /// <summary>How fast it is swimming (0 to 1 of its top speed), and its eyes' colour and brightness.</summary>
     public void Drive(float speedFraction, Color eyes, float glow)
     {

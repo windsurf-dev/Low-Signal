@@ -103,6 +103,10 @@ public static partial class RoamingFishSetup
             var brain = root.AddComponent<RoamingFish>();
             var data = new SerializedObject(brain);
             data.FindProperty("lurk").boolValue = true;
+            // In the dark city: the LIGHT beam landing on it gives the robot away, and once it hunts there is no
+            // outswimming it, only hiding (out of its line of sight) or CHAFF.
+            data.FindProperty("lockOnWhenHunting").boolValue = true;
+            data.FindProperty("beamNoticeSeconds").floatValue = 0.9f;
             void Set(string name, float value) => data.FindProperty(name).floatValue = value;
             // An ambush predator: it barely sees beyond its lure, but sees all round, notices almost at once and strikes
             // faster than the robot can boost; it doesn't chase far from its post.

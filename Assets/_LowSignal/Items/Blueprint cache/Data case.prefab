@@ -180,7 +180,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92058e5cd9e76014aa2135abf5e29dde, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlueprintCache
-  blueprintName: Blueprint
+  blueprintName: Data entry
   signal: {fileID: 4671829690861126436}
   lure: {fileID: 0}
   glowParts:

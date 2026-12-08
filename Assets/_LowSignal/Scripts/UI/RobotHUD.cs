@@ -369,7 +369,7 @@ public class RobotHUD : MonoBehaviour
 
         float textLeft = gemLeft + GemSize + 10f;
         abilityName = AddText(Place(CreateRect("Name", strip), textLeft, 11f, 90f, 18f), headingFont, 13, "", Ice, TextAnchor.MiddleLeft);
-        // Longer names such as SONAR BLAST shrink to fit rather than running into the status.
+        // Longer names shrink to fit rather than running into the status.
         abilityName.horizontalOverflow = HorizontalWrapMode.Wrap;
         abilityName.resizeTextForBestFit = true;
         abilityName.resizeTextMinSize = 8;

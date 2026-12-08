@@ -24,7 +24,7 @@ using UnityEngine;
 ///     access panel for the captain's door, and a cracked vent grate (BOOST through it).
 ///  6. Vents: up a shaft into a maze of ducts in the upper deckhouse, and up again.
 ///  7. The captain's door, in the wheelhouse: checkpoint 3 in front of it; it opens once the code is entered.
-///  8. Captain's deck (the bridge): the Artifact, then BOOST out through the cracked front window to the level exit,
+///  8. Captain's deck (the bridge): the data entry, then BOOST out through the cracked front window to the level exit,
 ///     where a cutscene (ExitCutscene) sends the robot off toward the Underwater City and fades to it.
 /// All positions are in the stern's own space (it's scaled 1.5 by the wreck); its deck is at y 9.8-10.4, keel floor y 1.
 /// </summary>
@@ -368,16 +368,16 @@ public static class SunkenFreighterBuilder
         Block("Captain's chair", deck, V(-49f, 22.7f, 3f), V(-48f, 23.4f, 4f), cabin);
         Block("Chair back", deck, V(-49.1f, 23.4f, 3f), V(-48.9f, 24.4f, 4f), cabin);
         Lamp("Bridge light", deck, V(-47f, 26.8f, 0f), new Color(0.45f, 0.65f, 0.8f), 1.2f, 12f);
-        var piece = Group("Artifact", deck, V(-46f, 22.7f, 0f));
+        var piece = Group("Data entry", deck, V(-46f, 22.7f, 0f));
         Cube("Pedestal", piece, V(0f, 0.6f, 0f), V(0.9f, 1.2f, 0.9f), steel);
         var relic = Group("Relic", piece, V(0f, 1.75f, 0f));
         Cube("Relic core", relic, Vector3.zero, V(0.42f, 0.42f, 0.42f), relicGlow, false, false).transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
         Cube("Relic band", relic, Vector3.zero, V(0.7f, 0.06f, 0.7f), paint, false, false);
         var relicLight = Lamp("Relic glow", piece, V(0f, 1.8f, 0f), new Color(0.5f, 0.95f, 1f), 3f, 6f);
         var quest = piece.gameObject.AddComponent<QuestPiece>();
-        Set(quest, ("itemName", "ARTIFACT"), ("visual", relic.gameObject), ("glow", relicLight), ("reach", 4f), ("focusOffset", V(0f, 1.75f, 0f)));
+        Set(quest, ("itemName", "DATA ENTRY"), ("visual", relic.gameObject), ("glow", relicLight), ("reach", 4f), ("focusOffset", V(0f, 1.75f, 0f)));
 
-        // The cracked front window: only gives way once the Artifact is taken, so it can't be smashed in from outside.
+        // The cracked front window: only gives way once the data entry is taken, so it can't be smashed in from outside.
         var window = Group("Cracked bridge window", deck, V(-40.1f, 25.3f, 0f));
         Cube("Glass", window, Vector3.zero, V(0.4f, 2.1f, 2.6f), crackedGlass, true, false);
         Cube("Crack", window, V(-0.21f, 0.2f, 0.3f), V(0.02f, 1.7f, 0.04f), crackLines, false, false).transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
@@ -392,7 +392,7 @@ public static class SunkenFreighterBuilder
         AddBox(exit, V(-1.3f, -1.7f, -2.5f), V(1.3f, 1.7f, 2.5f));
         var levelExit = exit.AddComponent<LevelExit>();
         Set(levelExit, ("destinationScene", "UnderwaterCity"), ("requiredFlag", FreighterFlags.QuestPiece),
-            ("missingTitle", "NOT YET"), ("missingDetail", "Recover the Artifact from the captain's deck first"));
+            ("missingTitle", "NOT YET"), ("missingDetail", "Recover the data entry from the captain's deck first"));
         exit.AddComponent<ExitCutscene>();
         exitObject = exit;
     }

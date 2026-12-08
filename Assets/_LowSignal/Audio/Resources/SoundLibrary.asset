@@ -580,6 +580,42 @@ MonoBehaviour:
     spatial: 0
     maxDistance: 40
     muffled: 0
+  - id: 61
+    clips:
+    - {fileID: 8300000, guid: 0e544c54188d403d887804a3c3c91ceb, type: 3}
+    volume: 0.6
+    pitch: {x: 1, y: 1}
+    category: 1
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
+  - id: 62
+    clips:
+    - {fileID: 8300000, guid: e0ae5ab9bd10451bb5dd42faa2001114, type: 3}
+    volume: 0.7
+    pitch: {x: 1, y: 1}
+    category: 1
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
+  - id: 63
+    clips:
+    - {fileID: 8300000, guid: 308a48b9d20847b8845b860349ef147a, type: 3}
+    volume: 0.9
+    pitch: {x: 1, y: 1}
+    category: 1
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
+  - id: 64
+    clips:
+    - {fileID: 8300000, guid: 059f0188c3da4dffabe107cb86794022, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    category: 1
+    spatial: 0
+    maxDistance: 40
+    muffled: 0
   ambiences:
   - scene: TitleScreen
     bed: 45

@@ -14,7 +14,7 @@ public class BlackoutZone : MonoBehaviour
     [Tooltip("Puts the robot's LIGHT out inside, with a notice on the way in. Off, the space is only dark.")]
     [SerializeField] private bool lightOut = true;
     [SerializeField] private string zoneName = "ENGINE ROOM";
-    [SerializeField] private string hint = "Light offline. SCAN and SONAR still work";
+    [SerializeField] private string hint = "Light offline. SCAN and CHAFF still work";
     [Tooltip("How much of the scene's ambient light and reflections is left while the robot is inside: 1 changes nothing.")]
     [SerializeField, Range(0f, 1f)] private float ambientInside = 0.15f;
     [Tooltip("Seconds for the ambient light to fade down on the way in, and back up on the way out.")]
@@ -33,6 +33,21 @@ public class BlackoutZone : MonoBehaviour
     public bool RobotInside => inside;
     /// <summary>How much of the scene's ambient light is showing: 1 outside, falling to ambientInside within.</summary>
     public float AmbientShown => shown;
+    /// <summary>How far into a blackout zone's dark the robot is: 0 outside every zone, 1 once one has fully dimmed.</summary>
+    public static float Darkness
+    {
+        get
+        {
+            float dark = 0f;
+            foreach (BlackoutZone zone in all)
+                if (zone.ambientInside < 1f) dark = Mathf.Max(dark, Mathf.InverseLerp(1f, zone.ambientInside, zone.shown));
+            return dark;
+        }
+    }
+
+    private static readonly System.Collections.Generic.List<BlackoutZone> all = new System.Collections.Generic.List<BlackoutZone>();
+
+    private void OnEnable() => all.Add(this);
 
     private void Awake()
     {
@@ -83,6 +98,7 @@ public class BlackoutZone : MonoBehaviour
 
     private void OnDisable()
     {
+        all.Remove(this);
         if (lightOut && inside && torch != null) torch.Suppressed = false;
         inside = false;
         FadeAmbient(1f, 1f);

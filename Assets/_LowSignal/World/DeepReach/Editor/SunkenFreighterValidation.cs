@@ -21,8 +21,8 @@ using UnityEngine.SceneManagement;
 /// announced; a recharge station at the crash site; the right container only opens once scanned; the light boxes reject
 /// the wrong order and open the locker in the right one; the captain's door stays shut while locked; the engine room is
 /// dark but the LIGHT works there; the keypad turns down a wrong code and takes the right one; BOOST breaks the vent
-/// grate, but not the bridge window until the Artifact is taken; the door opens; a reload puts every piece back as
-/// saved; the exit refuses until the Artifact is taken; then the exit cutscene: the controls and HUD go, the voice says
+/// grate, but not the bridge window until the data entry is taken; the door opens; a reload puts every piece back as
+/// saved; the exit refuses until the data entry is taken; then the exit cutscene: the controls and HUD go, the voice says
 /// a city is near, the robot swims off, the screen goes black, the Underwater City loads and fades in with the robot in
 /// control. Stills go to LOW_SIGNAL_PREVIEW_DIR (or Logs/FreighterPreviews). Exits 0 after logging
 /// SUNKEN_FREIGHTER_PLAY_PASS, or 1.
@@ -216,8 +216,8 @@ public static class SunkenFreighterValidation
         }
         heard.Add(line);
         Debug.Log("SUNKEN_FREIGHTER: the wreck scan said: " + string.Join(" / ", heard));
-        Require(heard.Any(l => l.Contains("code")) && heard.Any(l => l.Contains("cracked")) && heard.Any(l => l.Contains("Artifact")),
-            "The wreck scan should tell of the Artifact, the coded lock and the cracked hull: " + string.Join(" / ", heard));
+        Require(heard.Any(l => l.Contains("code")) && heard.Any(l => l.Contains("cracked")) && heard.Any(l => l.Contains("data entry")),
+            "The wreck scan should tell of the data entry, the coded lock and the cracked hull: " + string.Join(" / ", heard));
         Require(progress.Has(FreighterFlags.WreckScanned), "Hearing the wreck scan out wasn't recorded");
         Require(objectives.Objective.Contains("SCAN"), "After the wreck scan the objective should point at the SCANNER: " + objectives.Objective);
         yield return Until(() => (ObjectiveAlert.Showing ?? "").Contains("NEW OBJECTIVE") && ObjectiveAlert.Showing.Contains(objectives.Objective), 2f,
@@ -371,30 +371,30 @@ public static class SunkenFreighterValidation
         yield return Until(() => door.Open > 0.95f, 4f, "The unlocked captain's door didn't open");
         CaptureLit("11-captains-door", vestibule + Vector3.up * 1.2f - door.transform.forward * 1f, door.transform.position + door.transform.forward * 6f + Vector3.up * 1.5f);
 
-        // The exit and the window wait for the Artifact.
+        // The exit and the window wait for the data entry.
         var exit = UnityEngine.Object.FindFirstObjectByType<LevelExit>();
         Require(exit.Destination == "UnderwaterCity" && Application.CanStreamedLevelBeLoaded(exit.Destination), "The exit should lead to the Underwater City");
         Teleport(exit.GetComponent<Collider>().bounds.center - Vector3.up * 0.9f, S(-50f, 25f, 0f));
-        yield return Until(() => HudToast.Showing == "NOT YET", 2f, "The exit didn't say the Artifact is still needed");
-        Require(!SaveGameService.Instance.IsLoading && !ExitCutscene.IsPlaying, "The exit left without the Artifact");
-        Require(objectives.Objective.Contains("Artifact"), "The objective should name the Artifact: " + objectives.Objective);
+        yield return Until(() => HudToast.Showing == "NOT YET", 2f, "The exit didn't say the data entry is still needed");
+        Require(!SaveGameService.Instance.IsLoading && !ExitCutscene.IsPlaying, "The exit left without the data entry");
+        Require(objectives.Objective.Contains("data entry"), "The objective should name the data entry: " + objectives.Objective);
         energy.Restore(energy.MaxEnergy);
         Teleport(S(-44.2f, 24.7f, 0f), S(-40.1f, 25.3f, 0f));
         yield return Wait(2.6f);
-        Require(!window.Breakable, "The bridge window could be broken before the Artifact was taken");
+        Require(!window.Breakable, "The bridge window could be broken before the data entry was taken");
         Require(boost.Use(), "BOOST wouldn't fire at the window");
         yield return Wait(1f);
-        Require(!window.IsBroken, "The bridge window broke before the Artifact was taken");
+        Require(!window.IsBroken, "The bridge window broke before the data entry was taken");
 
-        // The Artifact.
+        // The data entry.
         var piece = UnityEngine.Object.FindFirstObjectByType<QuestPiece>();
         Teleport(S(-46f, 23.4f, -1.8f), piece.Focus);
-        yield return Until(() => Offered() == piece, 2f, "The F prompt didn't offer the Artifact");
-        Require(piece.Prompt == "RECOVER ARTIFACT", "The F prompt should say RECOVER ARTIFACT: " + piece.Prompt);
+        yield return Until(() => Offered() == piece, 2f, "The F prompt didn't offer the data entry");
+        Require(piece.Prompt == "RECOVER DATA ENTRY", "The F prompt should say RECOVER DATA ENTRY: " + piece.Prompt);
         CaptureLit("12-captains-deck", S(-53f, 26f, -6f), piece.Focus);
         piece.Interact(player);
-        Require(progress.Has(FreighterFlags.QuestPiece) && objectives.Objective.Contains("window"), "Taking the Artifact didn't move the objective on");
-        yield return Until(() => HudToast.Showing == "ARTIFACT", 4f, "Taking the Artifact should say so: " + HudToast.Showing);
+        Require(progress.Has(FreighterFlags.QuestPiece) && objectives.Objective.Contains("window"), "Taking the data entry didn't move the objective on");
+        yield return Until(() => HudToast.Showing == "DATA ENTRY", 4f, "Taking the data entry should say so: " + HudToast.Showing);
 
         // A reload puts every piece back as it was saved.
         var saved = new List<string>();
@@ -413,9 +413,9 @@ public static class SunkenFreighterValidation
         energy.Restore(energy.MaxEnergy);
         Teleport(S(-44.2f, 24.7f, 0f), S(-40.1f, 25.3f, 0f));
         yield return Wait(2.6f);
-        Require(window.Breakable, "The bridge window should give way once the Artifact is taken");
+        Require(window.Breakable, "The bridge window should give way once the data entry is taken");
         Require(boost.Use(), "BOOST wouldn't fire at the window");
-        yield return Until(() => window.IsBroken, 2f, "BOOST didn't break the bridge window after the Artifact");
+        yield return Until(() => window.IsBroken, 2f, "BOOST didn't break the bridge window after the data entry");
         yield return ExitToCity(exit);
     }
 

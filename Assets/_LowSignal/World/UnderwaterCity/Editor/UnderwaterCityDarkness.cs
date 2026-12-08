@@ -5,12 +5,14 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-// The city is pitch black: no light from the surface, no ambient light and no reflections, with black fog and a black
-// background. All that shows is what gives off its own light: the robot (RobotGlow, and its LIGHT ability), fish eyes,
-// lures, blueprint caches, and the scanner and sonar.
+// The city is near black: no light from the surface and no reflections, just a faint deep-blue ambient so the outlines
+// of the buildings read, fading into very dark teal fog and background. Everything else comes from what gives off its
+// own light: the robot (RobotGlow, and its LIGHT ability), fish eyes, lures, blueprint caches, and the scanner.
 public static partial class UnderwaterCityBuilder
 {
     const string SurfaceLightName = "Filtered light from surface";
+    static readonly Color CityAmbient = new Color(0.022f, 0.038f, 0.05f);
+    static readonly Color CityFog = new Color(0.006f, 0.015f, 0.02f);
 
     [MenuItem("Low Signal/City/Make the city pitch black")]
     public static void MakePitchBlack()
@@ -46,14 +48,14 @@ public static partial class UnderwaterCityBuilder
         {
             Undo.RecordObject(camera, "Make the city pitch black");
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Color.black;
+            camera.backgroundColor = CityFog;
             PrefabUtility.RecordPrefabInstancePropertyModifications(camera);
         }
         var player = UnityEngine.Object.FindFirstObjectByType<UnderwaterSwimController>();
         if (player == null) throw new Exception("The UnderwaterCity has no player.");
         if (player.GetComponent<RobotGlow>() == null) Undo.AddComponent<RobotGlow>(player.gameObject);
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-        Debug.Log("CITY_DARKNESS: pitch black (no surface light, ambient or reflections; black fog and background); the robot gives off its own light.");
+        Debug.Log("CITY_DARKNESS: near black (no surface light or reflections; faint blue ambient, dark teal fog and background); the robot gives off its own light.");
     }
 
     static void DarkRenderSettings()
@@ -61,16 +63,16 @@ public static partial class UnderwaterCityBuilder
         RenderSettings.skybox = null;
         RenderSettings.sun = null;
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = Color.black;
+        RenderSettings.ambientLight = CityAmbient;
         RenderSettings.ambientEquatorColor = Color.black;
         RenderSettings.ambientGroundColor = Color.black;
-        RenderSettings.ambientIntensity = 0f;
+        RenderSettings.ambientIntensity = 1f;
         RenderSettings.reflectionIntensity = 0f;
-        // Black fog still matters: it fades whatever the robot's lights reach into the dark with distance.
+        // The fog fades the city into the dark with distance, so only nearby buildings show as silhouettes.
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = Color.black;
-        RenderSettings.fogDensity = .028f;
+        RenderSettings.fogColor = CityFog;
+        RenderSettings.fogDensity = .02f;
         DynamicGI.UpdateEnvironment();
     }
 }

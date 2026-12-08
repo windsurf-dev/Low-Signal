@@ -12,8 +12,8 @@ using static HudStyle;
 /// which slides to the edge of the screen with an arrow when the item is off-screen or behind the camera, and goes once
 /// the item is picked up. It also picks up lights in the dark (ScanTarget): blueprint collectibles and angler fish lures
 /// alike, each marked SIGNAL as the sweep reaches it. Each sweep costs a chunk of the shared energy (PlayerEnergy), on top
-/// of its cooldown, so it cannot be spammed; without enough energy it does not fire and the HUD shows NO POWER. SONAR
-/// BLAST is the short, bright pulse, and finds fish.
+/// of its cooldown, so it cannot be spammed; without enough energy it does not fire and the HUD shows NO POWER. CHAFF
+/// is the defence: a spark burst that scatters fish close by or hunting the robot.
 /// </summary>
 [DisallowMultipleComponent]
 public class Scanner : MonoBehaviour, IRobotAbility
@@ -36,6 +36,12 @@ public class Scanner : MonoBehaviour, IRobotAbility
     [SerializeField, Range(0.5f, 8f)] private float rimSharpness = 4f;
     [Tooltip("Material using the Low Signal/Sonar Pulse shader. Assigned from Characters/Robot/Effects by the editor setup.")]
     [SerializeField] private Material pulseMaterial;
+    [Tooltip("Signals beyond the sweep's range but within this many metres get a faint hint once the sweep ends: a dim, "
+        + "flickering marker with a rough distance. Zero (or no more than the range) gives none. RobotGlow sets it in "
+        + "the dark city.")]
+    [SerializeField, Min(0f)] private float faintHintRange;
+    [Tooltip("Seconds a faint hint stays on the HUD.")]
+    [SerializeField, Min(1f)] private float faintHintSeconds = 10f;
 
     [Header("Glint")]
     [Tooltip("Seconds each found item glints for.")]
@@ -79,6 +85,11 @@ public class Scanner : MonoBehaviour, IRobotAbility
     public bool IsActive => Time.time < readyAt;
     public string Status => IsActive ? (readyAt - Time.time).ToString("0.0") + "s" : HasEnergyForSweep ? "READY" : "NO POWER";
     private bool HasEnergyForSweep => energySource == null || energySource.CurrentEnergy >= energyCost;
+    public float Range => range;
+    public float FaintHintRange => faintHintRange;
+
+    /// <summary>Sets how far beyond its range the scanner hints at faint signals; zero turns the hints off.</summary>
+    public void SetFaintHintRange(float metres) => faintHintRange = Mathf.Max(0f, metres);
 
     private void Awake()
     {
@@ -113,9 +124,14 @@ public class Scanner : MonoBehaviour, IRobotAbility
             if (item.CanPickUp && !item.IsHeld && item.isActiveAndEnabled && Vector3.Distance(item.transform.position, centre) <= range)
                 waiting.Add(item);
         var signals = new List<ScanTarget>();
+        var faint = new List<ScanTarget>();
         foreach (ScanTarget target in ScanTarget.All)
-            if (target.isActiveAndEnabled && Vector3.Distance(target.transform.position, centre) <= range)
-                signals.Add(target);
+        {
+            if (!target.isActiveAndEnabled) continue;
+            float distance = Vector3.Distance(target.transform.position, centre);
+            if (distance <= range) signals.Add(target);
+            else if (distance <= faintHintRange) faint.Add(target);
+        }
         GameObject sphere = null;
         MeshRenderer shell = null;
         if (pulseMaterial != null)
@@ -165,6 +181,15 @@ public class Scanner : MonoBehaviour, IRobotAbility
             if (signal != null && signal.isActiveAndEnabled) signal.Scan();
         if (sphere != null)
             Destroy(sphere);
+        // Beyond the sweep: just a faint hint of each signal further off, which way and roughly how far.
+        bool hinted = false;
+        foreach (ScanTarget signal in faint)
+        {
+            if (signal == null || !signal.isActiveAndEnabled) continue;
+            signal.HintFaint(faintHintSeconds);
+            hinted = true;
+        }
+        if (hinted) GameAudio.PlayUI(SoundId.SignalBlip, 0.35f, 0.7f);
     }
 
     // A warm light that flares three times at the item and fades.

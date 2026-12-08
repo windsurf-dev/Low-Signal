@@ -26,7 +26,7 @@ public static class WildlifeBuilder
     public const string CityScene = "Assets/_LowSignal/Scenes/UnderwaterCity.unity";
     const string WreckName = "05 - Cargo wreck - MERIDIAN";
     /// <summary>Clearance round the whale's path: its body, flippers and flukes.</summary>
-    public const float WhaleClearance = 6.5f;
+    public const float WhaleClearance = 32.5f;
 
     [MenuItem("Low Signal/Wildlife/Build and place wildlife in every level")]
     public static void BuildMenu()

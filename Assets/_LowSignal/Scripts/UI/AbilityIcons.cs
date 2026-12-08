@@ -77,14 +77,18 @@ public static class AbilityIcons
                     bool tip = Mathf.Abs(p.x) < 0.12f && p.y > -0.9f && p.y <= -0.78f;
                     return glass || neck || baseRing || tip;
                 };
-            case AbilityId.SonarBlast:
-                // A source dot with two wave fronts spreading right.
+            case AbilityId.Chaff:
+                // A spark burst: a centre dot with eight rays, the diagonals shorter, and flecks between them.
                 return p =>
                 {
-                    Vector2 q = p - new Vector2(-0.6f, 0f);
-                    float r = q.magnitude;
-                    bool ahead = Mathf.Abs(Mathf.Atan2(q.y, q.x)) < 0.95f;
-                    return r < 0.2f || (ahead && (Mathf.Abs(r - 0.68f) < 0.11f || Mathf.Abs(r - 1.18f) < 0.11f));
+                    float r = p.magnitude;
+                    float angle = Mathf.Atan2(p.y, p.x);
+                    float ray = Mathf.Repeat(angle + Mathf.PI / 8f, Mathf.PI / 4f) - Mathf.PI / 8f;
+                    bool diagonal = Mathf.Abs(Mathf.Repeat(angle + Mathf.PI / 8f, Mathf.PI / 2f) - Mathf.PI / 8f) > Mathf.PI / 8f;
+                    bool rays = r > 0.32f && r < (diagonal ? 0.68f : 0.92f) && Mathf.Abs(ray) * r < 0.07f;
+                    float between = Mathf.Repeat(angle, Mathf.PI / 4f) - Mathf.PI / 8f;
+                    bool flecks = Mathf.Abs(r - 0.8f) < 0.07f && Mathf.Abs(between) * r < 0.07f;
+                    return r < 0.2f || rays || flecks;
                 };
             case AbilityId.Camo:
                 // An eye with a slashed-out pupil: hidden from view.

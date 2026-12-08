@@ -8,7 +8,8 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Low Signal > City > Set up roaming fish, anglers and blueprint caches fills an open UnderwaterCity with:
 ///  - five RoamingFish on patrol routes (Roaming fish.prefab, the Arapaima model with a darker skin and glowing eyes):
-///    one swimming back and forth along each of the four outer avenues and one circling the fountain plaza;
+///    one swimming back and forth along each of the four outer avenues and one circling the fountain plaza (switched off
+///    by PlaceRoamingFish: the city now has only the anglers);
 ///  - five angler fish (Angler fish.prefab, a low-poly Blender model: a black body that vanishes in the dark, and a
 ///    glowing lure) lurking at posts: one beside the central avenue and one near each of the collectibles below;
 ///  - five BlueprintCaches for the SCANNER to find: lure beacons (Lure beacon.prefab, a light on a stalk that looks like
@@ -40,6 +41,7 @@ public static partial class RoamingFishSetup
     const string CloakMaterialPath = "Assets/_LowSignal/Characters/Robot/Effects/Camouflage.mat";
     const string PlayerPrefabPath = "Assets/_LowSignal/Characters/Robot/Player.prefab";
     const float FishLength = 5.5f;
+    const bool PlaceRoamingFish = false;
 
     struct Patrol
     {
@@ -150,9 +152,10 @@ public static partial class RoamingFishSetup
         objective.gameObject.AddComponent<BlueprintTracker>();
         objective.gameObject.AddComponent<AbilityUnlockOnArrival>();
 
-        Transform fishGroup = Node("Roaming fish", root, Vector3.zero);
-        Transform routes = Node("Patrol routes", root, Vector3.zero);
-        foreach (Patrol patrol in Patrols())
+        // The city's only fish are the anglers: the arapaima patrols are left out (set PlaceRoamingFish to bring them back).
+        Transform fishGroup = PlaceRoamingFish ? Node("Roaming fish", root, Vector3.zero) : null;
+        Transform routes = PlaceRoamingFish ? Node("Patrol routes", root, Vector3.zero) : null;
+        foreach (Patrol patrol in PlaceRoamingFish ? Patrols() : new Patrol[0])
         {
             Transform route = Node("Route - " + patrol.Name, routes, patrol.Points[0]);
             for (int i = 0; i < patrol.Points.Length; i++) Node("Point " + (i + 1).ToString("00"), route, patrol.Points[i]);
@@ -176,7 +179,7 @@ public static partial class RoamingFishSetup
             cache.name = "Blueprint cache " + (i + 1) + " - " + Caches[i].Name;
             cache.transform.SetPositionAndRotation(spot, Quaternion.Euler(0f, Caches[i].Yaw, 0f));
             var data = new SerializedObject(cache.GetComponent<BlueprintCache>());
-            data.FindProperty("blueprintName").stringValue = "Blueprint " + (i + 1);
+            data.FindProperty("blueprintName").stringValue = "Data entry " + (i + 1);
             data.ApplyModifiedPropertiesWithoutUndo();
             Debug.Log("BLUEPRINT_CACHE: " + cache.name + " at " + spot);
         }

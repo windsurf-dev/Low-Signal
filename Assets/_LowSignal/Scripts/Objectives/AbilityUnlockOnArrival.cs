@@ -4,7 +4,9 @@ using UnityEngine.SceneManagement;
 using static HudStyle;
 
 /// <summary>
-/// Put one in an area to unlock an ability on the robot's wheel when the area loads (the UnderwaterCity unlocks CAMO).
+/// Put one in an area to unlock abilities on the robot's wheel when the area loads (the Deep Reach unlocks BOOST and
+/// CHAFF, the UnderwaterCity CAMO). One toast announces everything it unlocks; after it, an optional UPGRADE toast
+/// can tell of an ability that works better here (the city's SCANNER picks up faint signals far off).
 /// It acts on SaveGameService.AreaReady, after any save or carried state is restored and before the arrival autosave,
 /// so the unlock is in that checkpoint (played straight from the editor, it unlocks a few frames in). The first time, a NEW ABILITY toast shows with a hint; arriving again, or
 /// loading a save that already has it, unlocks silently.
@@ -12,9 +14,16 @@ using static HudStyle;
 public class AbilityUnlockOnArrival : MonoBehaviour
 {
     [SerializeField] private AbilityId ability = AbilityId.Camo;
-    [Tooltip("Shown under the ability's name the first time it unlocks.")]
+    [Tooltip("More abilities unlocked here too, announced in the same toast.")]
+    [SerializeField] private AbilityId[] alsoUnlock = new AbilityId[0];
+    [Tooltip("Shown under the abilities' names the first time they unlock.")]
     [SerializeField] private string hint = "Hold TAB to equip. Fish can't see you while it's on";
     [SerializeField, Min(1f)] private float noticeSeconds = 6f;
+
+    [Header("Upgrade notice")]
+    [Tooltip("An ability that works better in this area, announced after the unlock the first time. Empty for none.")]
+    [SerializeField] private AbilityId upgraded = AbilityId.Empty;
+    [SerializeField] private string upgradeHint = "";
 
     public AbilityId Ability => ability;
     /// <summary>True once this area has unlocked the ability (rather than finding it already unlocked).</summary>
@@ -43,8 +52,22 @@ public class AbilityUnlockOnArrival : MonoBehaviour
         if (scene != gameObject.scene) return;
         areaReady = true;
         var wheel = FindFirstObjectByType<AbilityWheel>();
-        if (wheel == null || !wheel.Unlock(ability)) return;
+        if (wheel == null) return;
+        var unlocked = new System.Collections.Generic.List<AbilityId>();
+        if (wheel.Unlock(ability)) unlocked.Add(ability);
+        foreach (AbilityId other in alsoUnlock)
+            if (wheel.Unlock(other)) unlocked.Add(other);
+        if (unlocked.Count == 0) return;
         UnlockedHere = true;
-        HudToast.Show("NEW ABILITY", AbilityNames.Label(ability), WithWheelKey(hint), Cyan, noticeSeconds, AbilityIcons.For(ability));
+        string names = string.Join(" + ", unlocked.ConvertAll(AbilityNames.Label));
+        HudToast.Show(unlocked.Count == 1 ? "NEW ABILITY" : "NEW ABILITIES", names, WithWheelKey(hint), Cyan, noticeSeconds, AbilityIcons.For(unlocked[0]));
+        if (upgraded != AbilityId.Empty && !string.IsNullOrEmpty(upgradeHint)) StartCoroutine(AnnounceUpgrade());
+    }
+
+    // After the unlock toast has had its time.
+    private IEnumerator AnnounceUpgrade()
+    {
+        yield return new WaitForSeconds(noticeSeconds + 0.4f);
+        HudToast.Show("UPGRADE", AbilityNames.Label(upgraded), WithWheelKey(upgradeHint), Amber, noticeSeconds, AbilityIcons.For(upgraded));
     }
 }

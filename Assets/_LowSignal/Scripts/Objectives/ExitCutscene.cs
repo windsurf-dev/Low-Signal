@@ -17,9 +17,9 @@ public class ExitCutscene : MonoBehaviour
     [SerializeField] private Transmission transmission = new Transmission
     {
         voice = SoundId.CityBriefing,
-        lines = new[] { "Artifact secured.", "Sonar contact. Structures, close by: an underwater city.", "Head for it." },
-        starts = new[] { 0.35f, 2.12f, 8.46f },
-        length = 9.61f,
+        lines = new[] { "Data entry secured.", "Additional data entries detected.", "Sonar contact. Structures, close by: an underwater city.", "Head for it." },
+        starts = new[] { 0.35f, 2.24f, 4.70f, 11.03f },
+        length = 12.18f,
     };
     [Tooltip("Where the robot swims off to: a point out in open water, clear of the wreck (the level builder places it).")]
     [SerializeField] private Transform heading;

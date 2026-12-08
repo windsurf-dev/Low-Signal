@@ -35,16 +35,23 @@ public class GiantCrab : MonoBehaviour
     private Vector3 home, target, up = Vector3.up;
     private float gait, stride, rest, scared, nextCheck, nip, rear;
     private bool walking;
+    // The model's size: distances and speeds above are for a crab at scale 1.
+    private float size = 1f;
+    // A big crab ranges a little wider, but not so far it wanders off its patch of seabed.
+    private float Roam => Mathf.Min(size, 2.5f);
+    // ...and moves with a heavier, slower stride than its size alone would give.
+    private float Pace => Mathf.Pow(size, 0.75f);
     private Vector3 bodyRest;
     private static readonly RaycastHit[] hits = new RaycastHit[16];
 
     public Vector3 Home => home;
-    public float HomeRadius => homeRadius;
+    public float HomeRadius => homeRadius * Roam;
     public bool Scared => scared > 0f;
 
     private void Awake()
     {
         home = target = transform.position;
+        size = Mathf.Max(0.1f, transform.lossyScale.x);
         body = transform.Find("Body");
         if (body == null)
         {
@@ -85,12 +92,12 @@ public class GiantCrab : MonoBehaviour
         {
             Vector3 away = transform.position - robot;
             away.y = 0f;
-            if (away.magnitude < shyRadius * (1f + Mathf.Clamp01(robotSpeed / 8f) * 0.5f))
+            if (away.magnitude < shyRadius * size * (1f + Mathf.Clamp01(robotSpeed / 8f) * 0.5f))
             {
                 if (scared <= 0f || Time.time >= nextCheck)
                 {
-                    Vector3 flee = transform.position + (away.sqrMagnitude > 0.01f ? away.normalized : transform.right) * 4f;
-                    Vector3 offset = Vector3.ClampMagnitude(flee - home, homeRadius * 0.9f);
+                    Vector3 flee = transform.position + (away.sqrMagnitude > 0.01f ? away.normalized : transform.right) * 4f * size;
+                    Vector3 offset = Vector3.ClampMagnitude(flee - home, homeRadius * Roam * 0.9f);
                     target = home + offset;
                     walking = true;
                 }
@@ -110,7 +117,7 @@ public class GiantCrab : MonoBehaviour
         {
             Vector3 to = target - transform.position;
             to -= Vector3.Dot(to, up) * up;
-            if (to.magnitude < 0.3f)
+            if (to.magnitude < 0.3f * size)
             {
                 walking = false;
                 rest = Random.Range(2f, 6f);
@@ -124,7 +131,7 @@ public class GiantCrab : MonoBehaviour
                 Quaternion turn = Quaternion.LookRotation(facing, up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, turn, (scared > 0f ? 160f : 50f) * dt);
                 float lined = Mathf.Clamp01(Mathf.Abs(Vector3.Dot(direction, transform.right)) * 1.4f - 0.4f);
-                speed = (scared > 0f ? scuttleSpeed : walkSpeed) * lined;
+                speed = (scared > 0f ? scuttleSpeed : walkSpeed) * Pace * lined;
                 if (Time.time >= nextCheck)
                 {
                     nextCheck = Time.time + 0.25f;
@@ -152,7 +159,7 @@ public class GiantCrab : MonoBehaviour
     private void Animate(float dt, float speed)
     {
         stride = Mathf.MoveTowards(stride, speed > 0.01f ? 1f : 0f, dt * 4f);
-        gait += dt * Mathf.PI * 2f * Mathf.Max(speed, 0.2f) / 0.45f;
+        gait += dt * Mathf.PI * 2f * Mathf.Max(speed, 0.2f * size) / (0.45f * size);
         float idle = Time.time;
         foreach (var leg in legs)
         {
@@ -192,9 +199,9 @@ public class GiantCrab : MonoBehaviour
     {
         for (int tries = 0; tries < 6; tries++)
         {
-            Vector2 offset = Random.insideUnitCircle * homeRadius;
+            Vector2 offset = Random.insideUnitCircle * homeRadius * Roam;
             Vector3 candidate = home + new Vector3(offset.x, 0f, offset.y);
-            if ((candidate - transform.position).magnitude < 1.5f) continue;
+            if ((candidate - transform.position).magnitude < 1.5f * size) continue;
             target = candidate;
             walking = true;
             return;
@@ -205,13 +212,13 @@ public class GiantCrab : MonoBehaviour
     /// <summary>Anything steep in the way, or no footing a little ahead.</summary>
     private bool Blocked(Vector3 direction)
     {
-        Vector3 from = transform.position + up * (bodyHeight + 0.3f);
-        if (Cast(new Ray(from, direction), 0.6f, 1.4f, out RaycastHit wall) && wall.normal.y < 0.7f) return true;
-        if (!Ground(transform.position + direction * 1.2f, out RaycastHit ahead)) return true;
-        return ahead.normal.y < 0.75f || Mathf.Abs(ahead.point.y - transform.position.y) > 1.2f;
+        Vector3 from = transform.position + up * ((bodyHeight + 0.3f) * size);
+        if (Cast(new Ray(from, direction), 0.6f * size, 1.4f * size, out RaycastHit wall) && wall.normal.y < 0.7f) return true;
+        if (!Ground(transform.position + direction * 1.2f * size, out RaycastHit ahead)) return true;
+        return ahead.normal.y < 0.75f || Mathf.Abs(ahead.point.y - transform.position.y) > 1.2f * size;
     }
 
-    private static bool Ground(Vector3 at, out RaycastHit ground) => Cast(new Ray(at + Vector3.up * 2.5f, Vector3.down), 0f, 6f, out ground);
+    private bool Ground(Vector3 at, out RaycastHit ground) => Cast(new Ray(at + Vector3.up * 2.5f * size, Vector3.down), 0f, 6f * size, out ground);
 
     /// <summary>The nearest hit on something fixed (not the robot or another fish), ignoring triggers.</summary>
     private static bool Cast(Ray ray, float radius, float distance, out RaycastHit nearest)
@@ -234,6 +241,6 @@ public class GiantCrab : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = new Color(1f, 0.5f, 0.3f, 0.5f);
-        Gizmos.DrawWireSphere(Application.isPlaying ? home : transform.position, homeRadius);
+        Gizmos.DrawWireSphere(Application.isPlaying ? home : transform.position, homeRadius * Mathf.Min(2.5f, Mathf.Max(0.1f, transform.lossyScale.x)));
     }
 }

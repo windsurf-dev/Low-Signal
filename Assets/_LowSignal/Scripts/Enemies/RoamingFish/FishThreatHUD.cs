@@ -6,7 +6,7 @@ using static HudStyle;
 /// The robot's threat readout for RoamingFish, built on first use by any fish: a small tag at the top of the screen.
 /// It shows SUSPICIOUS in amber, with a bar for how close the most aware fish is to giving chase, while a fish is
 /// noticing the robot or looking into something; and HUNTED in pulsing red while one is chasing. A bite flashes the
-/// screen red and shows a HULL IMPACT toast with the energy lost. It hides while paused, in cutscenes, and once the
+/// screen red and shows a HULL IMPACT toast with the energy lost; a jelly's shock (Zap) flashes it pale blue. It hides while paused, in cutscenes, and once the
 /// robot has lost power.
 /// </summary>
 public class FishThreatHUD : MonoBehaviour
@@ -21,6 +21,7 @@ public class FishThreatHUD : MonoBehaviour
     private Text tagText;
     private RectTransform bar;
     private float flashAt = -100f;
+    private Color flashColour = Red;
     private PowerFailure power;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -37,7 +38,17 @@ public class FishThreatHUD : MonoBehaviour
     {
         Ensure();
         current.flashAt = Time.unscaledTime;
+        current.flashColour = Red;
         HudToast.Show("WARNING", "HULL IMPACT", "-" + Mathf.RoundToInt(energy) + " ENERGY", Red, 2f);
+    }
+
+    /// <summary>Flashes the screen electric blue for a jelly's shock that took this much energy.</summary>
+    public static void Zap(float energy)
+    {
+        Ensure();
+        current.flashAt = Time.unscaledTime;
+        current.flashColour = Ice;
+        HudToast.Show("WARNING", "ELECTRIC SHOCK", "-" + Mathf.RoundToInt(energy) + " ENERGY", Cyan, 2f, null, SoundId.None);
     }
 
     /// <summary>The tag's text while it shows, or null; for checks and tests.</summary>
@@ -100,7 +111,7 @@ public class FishThreatHUD : MonoBehaviour
         bar.sizeDelta = new Vector2(hunted ? 0f : track * awareness, bar.sizeDelta.y);
         bar.parent.gameObject.SetActive(!hunted);
         float since = Time.unscaledTime - flashAt;
-        flash.color = WithAlpha(Red, hidden ? 0f : 0.35f * Mathf.Clamp01(1f - since / 0.6f));
+        flash.color = WithAlpha(flashColour, hidden ? 0f : 0.35f * Mathf.Clamp01(1f - since / 0.6f));
     }
 
     private void SetText(string value)

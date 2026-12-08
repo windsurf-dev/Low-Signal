@@ -6,8 +6,9 @@ using static HudStyle;
 /// <summary>
 /// HUD markers over things in the world, shown through walls: a coloured rhombus with an optional label and the
 /// distance, which slides to the edge of the screen with an arrow when its target is off-screen or behind the camera.
-/// Sonar contacts (RoamingFish, in red) and scanner signals (ScanTarget, in amber) use it; call WorldMarkerLayer.Mark
-/// from anywhere. It
+/// Scattered fish (RoamingFish, in red) and scanner signals (ScanTarget, in amber) use it; call WorldMarkerLayer.Mark
+/// from anywhere. A faint marker (MarkFaint: a signal the scanner only just caught, beyond its range) is smaller,
+/// barely visible and flickers, with no label or distance. It
 /// builds its own canvas in the active scene on first use, and hides while paused, in cutscenes, or once the robot
 /// has lost power.
 /// </summary>
@@ -23,7 +24,8 @@ public class WorldMarkerLayer : MonoBehaviour
         public float Started, Seconds;
         public RectTransform Root, Diamond, Arrow;
         public CanvasGroup Group;
-        public Text Distance;
+        public Text Distance, Label;
+        public bool Faint;
     }
 
     private static WorldMarkerLayer current;
@@ -48,7 +50,20 @@ public class WorldMarkerLayer : MonoBehaviour
     {
         if (target == null) return;
         if (current == null) current = Build();
-        current.Add(target, offset, color, seconds, label);
+        current.Add(target, offset, color, seconds, label, false);
+    }
+
+    /// <summary>
+    /// A faint marker: as Mark, but smaller, barely visible and flickering, with no label or distance, for something sensed
+    /// at the edge of detection. It never downgrades a full marker already showing; marking the target properly later
+    /// turns it into a full one.
+    /// </summary>
+    public static void MarkFaint(Transform target, Vector3 offset, Color color, float seconds, string label = null)
+    {
+        if (target == null) return;
+        if (current == null) current = Build();
+        if (current.markers.Exists(m => m.Target == target && !m.Faint)) return;
+        current.Add(target, offset, color, seconds, label, true);
     }
 
     /// <summary>Removes the target's marker, if it has one.</summary>
@@ -61,6 +76,9 @@ public class WorldMarkerLayer : MonoBehaviour
 
     /// <summary>Whether the target has a marker showing.</summary>
     public static bool IsMarked(Transform target) => current != null && current.markers.Exists(m => m.Target == target);
+
+    /// <summary>Whether the target's marker is only a faint hint.</summary>
+    public static bool IsFaint(Transform target) => current != null && current.markers.Exists(m => m.Target == target && m.Faint);
 
     private static WorldMarkerLayer Build()
     {
@@ -80,7 +98,7 @@ public class WorldMarkerLayer : MonoBehaviour
         return layer;
     }
 
-    private void Add(Transform target, Vector3 offset, Color color, float seconds, string label)
+    private void Add(Transform target, Vector3 offset, Color color, float seconds, string label, bool faint)
     {
         Marker marker = markers.Find(m => m.Target == target);
         if (marker == null)
@@ -88,6 +106,8 @@ public class WorldMarkerLayer : MonoBehaviour
             marker = Create(target, color, label);
             markers.Add(marker);
         }
+        marker.Faint = faint;
+        if (marker.Label != null && !string.IsNullOrEmpty(label) && marker.Label.text != label) marker.Label.text = label;
         marker.Offset = offset;
         marker.Seconds = Mathf.Max(0.5f, seconds);
         marker.Started = Time.time;
@@ -117,7 +137,7 @@ public class WorldMarkerLayer : MonoBehaviour
             name.pivot = new Vector2(0.5f, 0f);
             name.anchoredPosition = new Vector2(0f, 6f);
             name.sizeDelta = new Vector2(120f, 14f);
-            AddText(name, font, 9, label, color, TextAnchor.MiddleCenter);
+            marker.Label = AddText(name, font, 9, label, color, TextAnchor.MiddleCenter);
         }
         RectTransform distance = CreateRect("Distance", marker.Root);
         distance.anchorMin = distance.anchorMax = new Vector2(0.5f, 0f);
@@ -191,12 +211,18 @@ public class WorldMarkerLayer : MonoBehaviour
             marker.Arrow.anchoredPosition = direction * (MarkerSize * 0.5f + 10f);
             marker.Arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f);
         }
-        string distance = Mathf.RoundToInt(Vector3.Distance(from, world)) + " M";
+        float metres = Vector3.Distance(from, world);
+        // A faint signal is only a glimmer: no distance and no name.
+        string distance = marker.Faint ? "" : Mathf.RoundToInt(metres) + " M";
         if (marker.Distance.text != distance) marker.Distance.text = distance;
+        if (marker.Label != null && marker.Label.enabled == marker.Faint) marker.Label.enabled = !marker.Faint;
         // Pops in, then fades over its last second.
         float appear = SmoothStep01(Mathf.Clamp01(age / 0.3f));
-        marker.Diamond.localScale = Vector3.one * Mathf.Lerp(1.8f, 1f, appear);
-        marker.Group.alpha = appear * Mathf.Clamp01(marker.Seconds - age);
+        float shrink = marker.Faint ? 0.7f : 1f;
+        marker.Diamond.localScale = Vector3.one * Mathf.Lerp(1.8f, 1f, appear) * shrink;
+        // Faint: very dim, and flickering like a signal at the edge of hearing.
+        float faint = marker.Faint ? 0.08f + 0.03f * Mathf.Sin(Time.time * 7.3f + marker.Root.GetInstanceID()) * Mathf.Sin(Time.time * 2.9f) : 1f;
+        marker.Group.alpha = appear * Mathf.Clamp01(marker.Seconds - age) * faint;
     }
 
     private void OnDestroy()

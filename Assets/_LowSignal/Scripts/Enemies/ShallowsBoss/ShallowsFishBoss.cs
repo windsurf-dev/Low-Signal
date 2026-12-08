@@ -195,7 +195,13 @@ public class ShallowsFishBoss : MonoBehaviour
         outline.color = HudStyle.Cyan;
         HudStyle.AddText(HudStyle.Place(HudStyle.CreateRect("Label", panel), 18, 10, 200, 16), heading, 10, "// QUEST", HudStyle.Dim, TextAnchor.MiddleLeft);
         HudStyle.AddText(HudStyle.Place(HudStyle.CreateRect("Title", panel), 18, 28, 290, 20), heading, 14, "THE GUARDIAN'S PRICE", HudStyle.Cyan, TextAnchor.MiddleLeft);
-        hintText = HudStyle.AddText(HudStyle.Place(HudStyle.CreateRect("Objective", panel), 18, 54, 220, 22), body, 16, "", HudStyle.Ice, TextAnchor.MiddleLeft);
+        hintText = HudStyle.AddText(HudStyle.Place(HudStyle.CreateRect("Objective", panel), 18, 50, 220, 30), body, 16, "", HudStyle.Ice, TextAnchor.MiddleLeft);
+        // A long objective shrinks to fit its box, wrapping onto a second line if it must, rather than running into the count.
+        hintText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        hintText.verticalOverflow = VerticalWrapMode.Truncate;
+        hintText.resizeTextForBestFit = true;
+        hintText.resizeTextMinSize = 11;
+        hintText.resizeTextMaxSize = 16;
         hintCount = HudStyle.AddText(HudStyle.Place(HudStyle.CreateRect("Count", panel), 240, 54, 62, 22), heading, 14, "", HudStyle.Amber, TextAnchor.MiddleRight);
         gemFilled = HudStyle.DiamondSprite(14, 0);
         gemEmpty = HudStyle.DiamondSprite(14, 1.5f);

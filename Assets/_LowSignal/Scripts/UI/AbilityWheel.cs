@@ -10,8 +10,10 @@ using static HudStyle;
 ///    angular style. While it is open the camera holds still and time slows, and moving the mouse points at a slot;
 ///    releasing Tab equips the highlighted ability. Locked slots are dimmed, show a padlock, and cannot be equipped.
 ///  - Right click uses the equipped ability, by calling the IRobotAbility component on the Player with the same Id
-///    (Flashlight for LIGHT, Scanner for SCANNER, SonarBlast for SONAR BLAST, Camouflage for CAMO). It does nothing while the wheel is open or if the ability is locked.
+///    (Flashlight for LIGHT, Scanner for SCANNER, Chaff for CHAFF, Camouflage for CAMO). It does nothing while the wheel is open or if the ability is locked.
 ///    Areas can unlock a slot during play (Unlock; see AbilityUnlockOnArrival).
+///  - Only the equipped ability runs: equipping another switches off one that stays on (LIGHT, CAMO; IToggledAbility),
+///    and a restored save or level change does the same, so the light can't be on with SCANNER equipped.
 /// Ability names come from AbilityNames, so the slots, hub and HUD badge always match.
 /// </summary>
 [DisallowMultipleComponent]
@@ -45,8 +47,10 @@ public class AbilityWheel : MonoBehaviour
     {
         new AbilitySlot { ability = AbilityId.Light, unlocked = true },
         new AbilitySlot { ability = AbilityId.Scanner, unlocked = true },
-        new AbilitySlot { ability = AbilityId.SonarBlast, unlocked = true },
+        // Unlocked in the Deep Reach.
         new AbilitySlot { ability = AbilityId.Boost },
+        new AbilitySlot { ability = AbilityId.Chaff },
+        // Unlocked in the UnderwaterCity.
         new AbilitySlot { ability = AbilityId.Camo },
         new AbilitySlot { ability = AbilityId.Empty },
     };
@@ -174,6 +178,7 @@ public class AbilityWheel : MonoBehaviour
             if (abilities[i].ability == state.selectedAbility && abilities[i].Usable) SelectedIndex = i;
             RefreshSlotLook(i);
         }
+        SwitchOffOthers(true);
         AbilitySelected?.Invoke(SelectedSlot);
     }
 
@@ -267,7 +272,18 @@ public class AbilityWheel : MonoBehaviour
             return;
         if (SelectedIndex != choice) GameAudio.PlayUI(SoundId.UiClick);
         SelectedIndex = choice;
+        SwitchOffOthers(false);
         AbilitySelected?.Invoke(abilities[choice]);
+    }
+
+    /// <summary>Switches off every ability that stays on, except the equipped one.</summary>
+    private void SwitchOffOthers(bool quietly)
+    {
+        if (abilityComponents == null) return;
+        AbilityId equipped = SelectedSlot.ability;
+        foreach (IRobotAbility ability in abilityComponents)
+            if (ability is IToggledAbility toggled && ability.Id != equipped)
+                toggled.SwitchOff(quietly);
     }
 
     private void OnDisable()

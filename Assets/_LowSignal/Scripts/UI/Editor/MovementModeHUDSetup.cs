@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Makes sure the robot pose images in Assets/_LowSignal/Hud import as UI sprites, and that the scene's player carries a
-/// MovementModeHUD with those sprites assigned, plus the AbilityWheel and its LIGHT, SCANNER and SONAR BLAST abilities. Runs after scripts reload and before entering Play mode, and from
+/// MovementModeHUD with those sprites assigned, plus the AbilityWheel and its LIGHT, SCANNER and CHAFF abilities. Runs after scripts reload and before entering Play mode, and from
 /// Low Signal > UI > Set up movement mode HUD.
 /// </summary>
 [InitializeOnLoad]
@@ -85,9 +85,9 @@ public static class MovementModeHUDSetup
         changed |= EnsureComponent<AbilityWheel>(controller, "Ability wheel");
         changed |= EnsureComponent<Flashlight>(controller, "LIGHT ability");
         changed |= EnsureComponent<Scanner>(controller, "SCANNER ability");
-        changed |= EnsureComponent<SonarBlast>(controller, "SONAR BLAST ability");
-        // Both draw their sweep with the sonar pulse shell.
-        foreach (Component ability in new Component[] { controller.GetComponent<Scanner>(), controller.GetComponent<SonarBlast>() })
+        changed |= EnsureComponent<Chaff>(controller, "CHAFF ability");
+        // The scanner draws its sweep with the sonar pulse shell.
+        foreach (Component ability in new Component[] { controller.GetComponent<Scanner>() })
         {
             SerializedObject serialized = new SerializedObject(ability);
             SerializedProperty pulseMaterial = serialized.FindProperty("pulseMaterial");

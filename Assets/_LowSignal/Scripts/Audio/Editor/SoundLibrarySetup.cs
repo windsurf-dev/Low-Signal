@@ -43,7 +43,7 @@ public static class SoundLibrarySetup
         { SoundId.ShipSplash, Own(0.8f, true) }, { SoundId.ShipCrash, Own(1f, true) },
         { SoundId.LowEnergyAlarm, Ui(0.45f) }, { SoundId.Checkpoint, Ui(0.6f) }, { SoundId.KeypadBeep, Ui(0.5f) },
         { SoundId.AccessGranted, Ui(0.6f) }, { SoundId.AccessDenied, Ui(0.6f) },
-        { SoundId.SonarPing, Own(0.5f) }, { SoundId.ScanSweep, Own(0.35f) }, { SoundId.CamoOn, Own(0.4f) }, { SoundId.CamoOff, Own(0.35f) },
+        { SoundId.SonarPing, Own(0.5f) }, { SoundId.ScanSweep, Own(0.35f) }, { SoundId.CamoOn, Own(0.4f) }, { SoundId.CamoOff, Own(0.35f) }, { SoundId.ChaffScatter, Own(0.6f) }, { SoundId.ElectricShock, Own(0.7f) }, { SoundId.GrouperRoar, Own(0.9f) }, { SoundId.ChasePulse, Own(0.55f) },
         { SoundId.Boost, Own(0.55f, false, 0.95f, 1.05f) }, { SoundId.LightOn, Own(0.3f) }, { SoundId.LightOff, Own(0.28f) },
         { SoundId.PowerDown, Own(0.8f) }, { SoundId.ThrusterLoop, Own(0.45f, true) }, { SoundId.HoverLoop, Own(0.25f, true) },
         { SoundId.HuntedSting, Own(0.6f) }, { SoundId.DownloadLoop, Own(0.45f) }, { SoundId.DownloadDone, Own(0.6f) },

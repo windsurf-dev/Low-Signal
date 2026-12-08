@@ -14,6 +14,8 @@ public class LightBox : MonoBehaviour
     [SerializeField] private Light lamp;
     [SerializeField] private Renderer face;
     [SerializeField] private Color litColour = new Color(1f, 0.82f, 0.45f);
+    [Tooltip("Furthest the beam charges it from, in metres, however far the LIGHT reaches.")]
+    [SerializeField, Min(1f)] private float maxDistance = 20f;
 
     private CrewLocker locker;
     private Flashlight torch;
@@ -72,7 +74,7 @@ public class LightBox : MonoBehaviour
         Transform beam = torch.Beam.transform;
         Vector3 to = transform.position - beam.position;
         float distance = to.magnitude;
-        if (distance > torch.Beam.range * 0.85f || distance < 0.01f) return false;
+        if (distance > Mathf.Min(torch.Beam.range * 0.85f, maxDistance) || distance < 0.01f) return false;
         if (Vector3.Angle(beam.forward, to) > torch.Beam.spotAngle * 0.35f) return false;
         foreach (RaycastHit hit in Physics.RaycastAll(beam.position, to, distance - 0.3f, ~0, QueryTriggerInteraction.Ignore))
         {

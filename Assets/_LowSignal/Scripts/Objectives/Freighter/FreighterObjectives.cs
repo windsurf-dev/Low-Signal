@@ -12,7 +12,7 @@ public static class FreighterFlags
     public const string FragmentB = "fragment-b";
     public const string BoxesSolved = "light-boxes";
     public const string DoorUnlocked = "captain-door";
-    /// <summary>The Artifact, on the captain's deck (the flag keeps its first name, so saves still find it).</summary>
+    /// <summary>The data entry, on the captain's deck (the flag keeps its first name, so saves still find it).</summary>
     public const string QuestPiece = "quest-piece";
     public const string VentHatch = "breakpoint:vent-hatch";
     public const string CaptainsDeck = "checkpoint:3";
@@ -37,13 +37,13 @@ public class FreighterObjectives : MonoBehaviour
         lines = new[]
         {
             "Wreck detected. Scanning.",
-            "The Artifact's signal is coming from the captain's deck.",
+            "A data entry is signalling from the captain's deck.",
             "The deck is sealed behind a door with a coded lock.",
             "The code is split in two, somewhere aboard. Start with the cargo hold.",
             "The hull is cracked in places. BOOST can break through.",
         },
-        starts = new[] { 0.35f, 3.45f, 7.00f, 10.25f, 16.12f },
-        length = 20.69f,
+        starts = new[] { 0.35f, 3.45f, 6.84f, 10.09f, 15.96f },
+        length = 20.53f,
     };
 
     private static FreighterObjectives current;
@@ -54,6 +54,7 @@ public class FreighterObjectives : MonoBehaviour
     private LevelProgress progress;
     private CanvasGroup group;
     private Text objectiveText, codeText;
+    private RectTransform panel, codeLabel;
     private bool scanning;
 
     public static FreighterObjectives Current => current;
@@ -109,7 +110,7 @@ public class FreighterObjectives : MonoBehaviour
             if (!p.Has(FreighterFlags.DoorUnlocked)) return "Enter the code at the panel in the engine room";
             if (!p.Has(FreighterFlags.VentHatch)) return "BOOST through the cracked hatch in the engine room ceiling";
             if (!p.Has(FreighterFlags.QuestPiece))
-                return p.Has(FreighterFlags.CaptainsDeck) ? "Recover the Artifact from the captain's deck" : "Find your way through the vents to the captain's door";
+                return p.Has(FreighterFlags.CaptainsDeck) ? "Recover the data entry from the captain's deck" : "Find your way through the vents to the captain's door";
             return "BOOST out through the cracked bridge window";
         }
     }
@@ -132,7 +133,11 @@ public class FreighterObjectives : MonoBehaviour
         bool show = !SaveGameService.IsPaused && !InteractionPrompt.PanelOwnsInput;
         group.alpha = Mathf.MoveTowards(group.alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 4f);
         string objective = Objective;
-        if (objectiveText.text != objective) objectiveText.text = objective;
+        if (objectiveText.text != objective)
+        {
+            objectiveText.text = objective;
+            Fit(objective);
+        }
         // Waiting on the scan isn't announced as an objective: the voice is playing, and its end announces the first one.
         if (objective != StandBy) ObjectiveAlert.Report(this, objective);
         string code = KnownCode;
@@ -163,12 +168,23 @@ public class FreighterObjectives : MonoBehaviour
         ObjectiveAlert.Show(Objective);
     }
 
+    /// <summary>Grows the panel downward to fit the objective, moving the code row below it, so a long one never runs into it.</summary>
+    private void Fit(string objective)
+    {
+        float height = Mathf.Max(44f, Mathf.Ceil(PreferredHeight(objectiveText, objective)) + 2f);
+        objectiveText.rectTransform.sizeDelta = new Vector2(296f, height);
+        float codeAt = 52f + height + 4f;
+        codeLabel.anchoredPosition = new Vector2(18f, -(codeAt + 2f));
+        codeText.rectTransform.anchoredPosition = new Vector2(70f, -codeAt);
+        panel.sizeDelta = new Vector2(330f, codeAt + 28f);
+    }
+
     private void Build()
     {
         GameObject canvas = CreateCanvas("Freighter Objective", new Vector2(1280f, 720f), 20);
         canvas.transform.SetParent(transform, false);
         Font heading = LoadFont("Michroma-Regular", this), body = LoadFont("TitilliumWeb-SemiBold", this);
-        RectTransform panel = CreateRect("Objective Panel", canvas.transform);
+        panel = CreateRect("Objective Panel", canvas.transform);
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(1f, 1f);
         panel.anchoredPosition = new Vector2(-32f, -32f);
         panel.sizeDelta = new Vector2(330f, 126f);
@@ -182,7 +198,9 @@ public class FreighterObjectives : MonoBehaviour
         AddText(Place(CreateRect("Title", panel), 18f, 28f, 300f, 20f), heading, 14, "THE SUNKEN FREIGHTER", Cyan, TextAnchor.MiddleLeft);
         objectiveText = AddText(Place(CreateRect("Objective", panel), 18f, 52f, 296f, 44f), body, 15, "", Ice, TextAnchor.UpperLeft);
         objectiveText.horizontalOverflow = HorizontalWrapMode.Wrap;
-        AddText(Place(CreateRect("Code Label", panel), 18f, 100f, 120f, 18f), heading, 10, "CODE", Dim, TextAnchor.MiddleLeft);
+        objectiveText.verticalOverflow = VerticalWrapMode.Overflow;
+        codeLabel = Place(CreateRect("Code Label", panel), 18f, 100f, 120f, 18f);
+        AddText(codeLabel, heading, 10, "CODE", Dim, TextAnchor.MiddleLeft);
         codeText = AddText(Place(CreateRect("Code", panel), 70f, 98f, 244f, 22f), heading, 14, "", Amber, TextAnchor.MiddleLeft);
     }
 }

@@ -32,6 +32,12 @@ public enum SoundId
     ShipSplash, ShipCrash,
     // Level 2's transmissions: the wreck scan on arrival, and the city ahead on leaving.
     FreighterBriefing, CityBriefing,
+    // CHAFF scrambling a fish: a falling, staticky, dissonant confirmation.
+    ChaffScatter,
+    // A plastic-bag jelly's sting: a snap and a stuttering, overdriven buzz.
+    ElectricShock,
+    // The goliath grouper's chase through the entrance cave: its booming roar, and a heartbeat-like pulse looped under it.
+    GrouperRoar, ChasePulse,
 }
 
 /// <summary>Which volume a sound follows. Interface sounds are never muffled by the water.</summary>

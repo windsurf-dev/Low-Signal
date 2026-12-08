@@ -18,9 +18,9 @@ public class BlueprintTracker : MonoBehaviour
     private const float PromptKeySize = 26f;
 
     [Header("Quest")]
-    [SerializeField] private string title = "BLUEPRINT RECOVERY";
-    [SerializeField] private string objective = "Scan for blueprint signals";
-    [SerializeField] private string completeText = "All blueprints recovered";
+    [SerializeField] private string title = "DATA RECOVERY";
+    [SerializeField] private string objective = "Scan for data entry signals";
+    [SerializeField] private string completeText = "All data entries recovered";
 
     [Header("Downloading")]
     [SerializeField] private Key interactKey = Key.F;
@@ -148,7 +148,7 @@ public class BlueprintTracker : MonoBehaviour
         if (cache.gameObject.scene != gameObject.scene) return;
         Count();
         bool done = Collected >= Total;
-        HudToast.Show("DATA CACHE", "BLUEPRINT ACQUIRED",
+        HudToast.Show("DATA CACHE", "DATA ENTRY ACQUIRED",
             done ? completeText : Collected + " / " + Total + " recovered", Cyan, 3f, null, SoundId.DownloadDone);
         if (checkpointOnDownload && SaveGameService.Instance.SessionActive) SaveGameService.Instance.TrySave(out _);
     }
@@ -193,7 +193,7 @@ public class BlueprintTracker : MonoBehaviour
             new Vector2(PromptKeySize, PromptKeySize), () => Keyboard.current != null && Keyboard.current[interactKey].isPressed);
         promptKey.PlaceAt(14f, (PromptHeight - PromptKeySize - KeyTravel) * 0.5f);
         Text text = AddText(Place(CreateRect("Text", prompt), 14f + PromptKeySize + 12f, 0f, 260f, PromptHeight), heading, 13,
-            "HOLD  <color=#" + ColorUtility.ToHtmlStringRGB(Cyan) + ">DOWNLOAD BLUEPRINT</color>", Ice, TextAnchor.MiddleLeft);
+            "HOLD  <color=#" + ColorUtility.ToHtmlStringRGB(Cyan) + ">DOWNLOAD DATA ENTRY</color>", Ice, TextAnchor.MiddleLeft);
         float width = 14f + PromptKeySize + 12f + Mathf.Ceil(text.preferredWidth) + 22f;
         prompt.sizeDelta = new Vector2(width, PromptHeight);
         RectTransform track = Place(CreateRect("Progress Track", prompt), 12f, PromptHeight - 7f, width - 24f, 3f);

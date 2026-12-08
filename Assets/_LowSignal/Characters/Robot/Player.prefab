@@ -158,13 +158,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Flashlight
   beamColor: {r: 0.78, g: 0.94, b: 1, a: 1}
-  beamIntensity: 30
-  beamRange: 24
+  beamIntensity: 90
+  beamRange: 40
   beamAngle: 60
-  innerBeamAngle: 28
+  innerBeamAngle: 32
   eyeOffset: {x: 0, y: 0.42, z: 0.5}
   shadows: 2
-  robotGlow: 1
+  robotGlow: 0
   glowIntensity: 1.5
   glowRange: 1.8
   fullDrainSeconds: 90
@@ -287,9 +287,9 @@ MonoBehaviour:
     unlocked: 1
   - ability: 2
     unlocked: 1
-  - ability: 4
-    unlocked: 1
   - ability: 5
+    unlocked: 0
+  - ability: 4
     unlocked: 0
   - ability: 3
     unlocked: 0
@@ -313,17 +313,14 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bc9313683d755764fb39f5e08d18c16e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sonar
-  cooldown: 1.5
-  maxRadius: 14
-  expansionSpeed: 28
-  pulseColor: {r: 0.3, g: 0.92, b: 1, a: 1}
-  rimSharpness: 3
-  pulseMaterial: {fileID: 2100000, guid: 3700ff0cc8844507932ebf5968c1961e, type: 2}
-  contactRange: 70
-  contactSpeed: 60
-  pingClip: {fileID: 0}
-  pingVolume: 0.8
+  m_EditorClassIdentifier: Assembly-CSharp::Chaff
+  cooldown: 7
+  radius: 12
+  huntRadius: 25
+  confuseSeconds: 5
+  sparkColour: {r: 1, g: 0.86, b: 0.55, a: 1}
+  flakeColour: {r: 0.75, g: 0.92, b: 1, a: 1}
+  sparkOverride: {fileID: 0}
 --- !u!114 &3300671325800713450
 MonoBehaviour:
   m_ObjectHideFlags: 0

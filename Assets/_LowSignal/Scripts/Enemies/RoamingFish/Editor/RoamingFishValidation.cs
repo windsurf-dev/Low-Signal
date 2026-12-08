@@ -10,15 +10,14 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Batch check of the UnderwaterCity's roaming fish, angler fish, camouflage, sonar, scanner and blueprint caches. Run Unity with
+/// Batch check of the UnderwaterCity's roaming fish, angler fish, camouflage, chaff, scanner and blueprint caches. Run Unity with
 /// -batchmode -projectPath &lt;project&gt; -executeMethod RoamingFishValidation.Run, without -nographics so it can
 /// render, and not on a project open in another editor. It plays the city directly (no new game, so the save file is
 /// never written) and drives the robot by moving it and using its abilities from code:
 /// CAMO unlocks on arrival; the fish patrol and keep out of walls; a fish spots the robot, chases, bites (energy lost,
 /// robot knocked away) and gives up once it is gone; camouflage hides the robot from a fish, the light breaks it and a
-/// bump gives it away; a sonar ping drops the cloak and brings a fish to look but finds no caches, while a scan finds a
-/// cache in range (not one out of range) and an angler's lure alike, which the sonar then tells apart; the anglers hold
-/// still at their posts, strike fast when the robot comes close and go back afterwards; a cache downloads and saves;
+/// bump gives it away; firing the chaff drops the cloak, while a scan finds a cache in range (not one out of range) and
+/// an angler's lure alike; chaff scatters an angler close by; the anglers drift round their posts, strike fast when the robot comes close and go back afterwards; a cache downloads and saves;
 /// and a bite on a flat battery ends in SIGNAL LOST. It saves a still of each step
 /// to LOW_SIGNAL_PREVIEW_DIR (or Logs/RoamingFishPreviews) and exits 0 after logging ROAMING_FISH_PASS, or 1.
 /// </summary>
@@ -37,7 +36,7 @@ public static class RoamingFishValidation
     static PlayerEnergy energy;
     static Camouflage camo;
     static Flashlight flashlight;
-    static SonarBlast sonar;
+    static Chaff chaff;
     static Scanner scanner;
     static RobotGlow glow;
     static PowerFailure power;
@@ -144,7 +143,7 @@ public static class RoamingFishValidation
         energy = player.GetComponent<PlayerEnergy>();
         camo = player.GetComponent<Camouflage>();
         flashlight = player.GetComponent<Flashlight>();
-        sonar = player.GetComponent<SonarBlast>();
+        chaff = player.GetComponent<Chaff>();
         scanner = player.GetComponent<Scanner>();
         power = player.GetComponent<PowerFailure>();
         view = player.GetComponentInChildren<Camera>();
@@ -195,11 +194,11 @@ public static class RoamingFishValidation
             Require(moved > 8f, fish[i].name + " only moved " + moved.ToString("0.0") + " m in 5 s of patrol");
             Require(fish[i].State == RoamingFish.Mood.Patrol, fish[i].name + " is " + fish[i].State + " on patrol");
         }
-        // Meanwhile the anglers lurk: still at their posts, lures lit.
+        // Meanwhile the anglers lurk: drifting slowly round their posts, lures lit.
         for (int i = 0; i < anglers.Count; i++)
         {
             float drift = Vector3.Distance(posts[i], anglers[i].transform.position);
-            Require(drift < 0.6f && anglers[i].State == RoamingFish.Mood.Patrol, anglers[i].name + " moved " + drift.ToString("0.0") + " m from its post (" + anglers[i].State + ")");
+            Require(drift < anglers[i].lurkWanderRadius + 1.5f && anglers[i].State == RoamingFish.Mood.Patrol, anglers[i].name + " moved " + drift.ToString("0.0") + " m from its post (" + anglers[i].State + ")");
             Require(!Inside(anglers[i].transform.position, 0.6f), anglers[i].name + " is inside something at " + anglers[i].transform.position);
             Require(anglers[i].GetComponentInChildren<LureGlow>().Lit, anglers[i].name + "'s lure isn't lit");
         }
@@ -274,32 +273,34 @@ public static class RoamingFishValidation
         energy.RestoreSavedEnergy(energy.MaxEnergy);
         yield return Wait(4f);
 
-        // Sonar and scanner: from the street outside the corner shop, a ping drops the cloak but doesn't find the data
-        // case inside (the sonar is for fish); a scan does, and doesn't drop the cloak.
+        // Chaff and scanner: from the street outside the corner shop, firing the chaff drops the cloak; a scan finds the
+        // data case inside, and doesn't drop the cloak.
         BlueprintCache shop = caches.First(c => c.name.Contains("corner shop"));
         BlueprintCache roof = caches.First(c => c.name.Contains("roof"));
         Require(!shop.LooksLikeLure && roof.LooksLikeLure, "The corner shop should hold a data case and the roof a lure beacon");
         Require(caches.Count(c => c.LooksLikeLure) == 3, caches.Count(c => c.LooksLikeLure) + " lure beacons, not 3");
-        Require(camo.Use(), "CAMO didn't switch on for the sonar check");
+        Require(camo.Use(), "CAMO didn't switch on for the chaff check");
         Vector3 street = new Vector3(-48f, 1.6f, -52f);
         Teleport(street, shop.Centre);
         yield return Wait(0.6f);
-        Require(sonar.Use(), "SONAR BLAST didn't ping");
-        Require(!camo.IsOn && camo.LastBreak == "SONAR", "Pinging the sonar didn't drop the cloak");
-        yield return Wait(Vector3.Distance(street, shop.transform.position) / 60f + 0.3f);
-        Require(!WorldMarkerLayer.IsMarked(shop.Signal.transform) && !shop.IsRevealed, "The sonar found a blueprint cache; it should only find fish");
+        Require(chaff.Use(), "CHAFF didn't fire");
+        Require(!camo.IsOn && camo.LastBreak == "CHAFF", "Firing the chaff didn't drop the cloak");
+        yield return Wait(0.3f);
+        Require(!shop.IsRevealed, "The chaff revealed a blueprint cache");
         Require(camo.Use() && camo.IsOn, "CAMO didn't switch back on for the scan");
         energy.RestoreSavedEnergy(energy.MaxEnergy);
         Require(scanner.Use(), "The SCANNER didn't sweep");
         yield return Wait(45f / 30f + 0.3f);
         Require(WorldMarkerLayer.IsMarked(shop.Signal.transform) && shop.IsRevealed, "The scan didn't pick up the corner shop's data case");
-        Require(Vector3.Distance(street, roof.Signal.transform.position) > 45f && !WorldMarkerLayer.IsMarked(roof.Signal.transform), "A cache out of the scan's range was picked up");
+        // Out of range it gets only a faint hint (the city's long-range hints), never a full marker.
+        Require(Vector3.Distance(street, roof.Signal.transform.position) > 45f
+            && (!WorldMarkerLayer.IsMarked(roof.Signal.transform) || WorldMarkerLayer.IsFaint(roof.Signal.transform)), "A cache out of the scan's range was picked up");
         Require(camo.IsOn, "Scanning dropped the cloak");
         camo.SetOn(false);
         Capture("06 scan finds a signal");
 
-        // A lure or a beacon: near the alley's lure beacon a scan marks it and the angler lurking nearby the same way;
-        // a sonar ping then marks only the angler, as a fish.
+        // A lure or a beacon: near the alley's lure beacon a scan marks it and the angler lurking nearby the same way.
+        // Chaff then scatters the angler if it is close enough.
         BlueprintCache alley = caches.First(c => c.name.Contains("alley"));
         RoamingFish alleyAngler = anglers.First(a => a.name.Contains("alley"));
         ScanTarget alleyLure = alleyAngler.GetComponentInChildren<ScanTarget>();
@@ -313,24 +314,16 @@ public static class RoamingFishValidation
             "The scan didn't mark both the alley's beacon and the angler's lure (" + Vector3.Distance(lookout, alleyLure.transform.position).ToString("0") + " m to the lure)");
         Require(!alleyAngler.IsHunting, "The alley angler went for the robot " + Vector3.Distance(lookout, alleyAngler.Head).ToString("0") + " m away");
         Capture("15 scan - beacon or angler");
-        Require(sonar.Use(), "SONAR BLAST didn't ping near the alley");
-        yield return Wait(Vector3.Distance(lookout, alleyAngler.transform.position) / 60f + 0.3f);
-        Require(WorldMarkerLayer.IsMarked(alleyAngler.transform), "The sonar didn't mark the angler as a fish");
-        Teleport(new Vector3(0f, 1.4f, -168f), new Vector3(0f, 3f, -100f));
-        yield return Wait(1f);
-
-        // Hearing: a ping near the plaza fish brings it to look.
-        RoamingFish plaza = fish.First(f => f.name.Contains("plaza"));
-        Vector3 behind = plaza.transform.position - plaza.transform.forward * 18f;
-        behind.y = Mathf.Max(3f, behind.y - 6f);
-        Teleport(behind, plaza.transform.position);
-        yield return Wait(1.6f);
-        Require(Vector3.Distance(player.transform.position, plaza.transform.position) <= plaza.HearingRange, "The plaza fish swam out of earshot");
-        Require(sonar.Use(), "SONAR BLAST didn't ping near the plaza fish");
+        chaff.ResetCooldown();
+        bool inBurst = Vector3.Distance(player.GetComponent<Collider>().bounds.center, alleyAngler.transform.position) <= chaff.Radius;
+        Require(chaff.Use(), "CHAFF didn't fire near the alley");
         yield return Wait(0.2f);
-        Require(plaza.State == RoamingFish.Mood.Investigate || plaza.IsHunting, "The plaza fish didn't come to look at a ping it heard; it is " + plaza.State);
+        Require(alleyAngler.IsConfused == inBurst, "The alley angler " + (inBurst ? "wasn't" : "was") + " scattered by chaff "
+            + Vector3.Distance(lookout, alleyAngler.transform.position).ToString("0") + " m away");
+        Capture("16 chaff scatters the angler");
         Teleport(new Vector3(0f, 1.4f, -168f), new Vector3(0f, 3f, -100f));
         yield return Wait(1f);
+        RoamingFish plaza = fish.First(f => f.name.Contains("plaza"));
 
         // Downloading: beside the cache, the prompt is up; the download counts and is saved.
         Vector3 front = shop.Centre - shop.transform.forward * 1.8f + Vector3.up * 0.4f;
@@ -342,7 +335,7 @@ public static class RoamingFishValidation
         shop.CompleteDownload();
         yield return Wait(0.3f);
         Require(shop.IsDownloaded && tracker.Collected == 1, $"The download didn't count: {tracker.Collected} / {tracker.Total}");
-        Require(HudToast.Showing == "BLUEPRINT ACQUIRED", "No BLUEPRINT ACQUIRED toast; showing: " + HudToast.Showing);
+        Require(HudToast.Showing == "DATA ENTRY ACQUIRED", "No DATA ENTRY ACQUIRED toast; showing: " + HudToast.Showing);
         Capture("08 blueprint acquired");
         var saved = new List<string>();
         BlueprintCache.CaptureDownloaded(scene, saved);

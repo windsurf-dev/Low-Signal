@@ -22,8 +22,8 @@ public class BlueprintCache : MonoBehaviour
     /// <summary>Raised when any cache is downloaded in play (not when a save restores it).</summary>
     public static event Action<BlueprintCache> AnyDownloaded;
 
-    [Tooltip("What the blueprint is, shown when it is downloaded.")]
-    [SerializeField] private string blueprintName = "Blueprint";
+    [Tooltip("What the data entry is, shown when it is downloaded.")]
+    [SerializeField] private string blueprintName = "Data entry";
     [Tooltip("What the SCANNER picks up. Switched off once downloaded.")]
     [SerializeField] private ScanTarget signal;
     [Tooltip("A lure beacon's light; it goes dark once downloaded.")]

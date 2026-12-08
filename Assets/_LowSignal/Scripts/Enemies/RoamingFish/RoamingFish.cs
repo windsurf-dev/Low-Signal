@@ -6,14 +6,16 @@ using static HudStyle;
 
 /// <summary>
 /// A hostile fish that patrols an area and hunts the robot by sight. There is no combat: the robot hides from it or
-/// out-swims it. The behaviour, in order of what it does:
+/// out-swims it, or scatters it with CHAFF. A fish that locks on when hunting (`lockOnWhenHunting`, the city's anglers)
+/// can't be outswum: only breaking the line between them (behind a wall, into a building) for a few seconds, or CHAFF,
+/// shakes it off. The behaviour, in order of what it does:
 ///  - Patrol: swims its route (the children of `route`, looped or back and forth), keeping clear of buildings, the
 ///    seabed and other fish by looking ahead and steering round whatever is in the way.
 ///  - Senses: it sees the robot within its sight range and field of view, with a clear line between them; much
 ///    further while the robot's LIGHT is on, and all round when close. Seeing builds its awareness: quickly when near
 ///    or when the robot moves fast, slowly when far or when the robot keeps still; out of sight, awareness fades. It
-///    also hears every SONAR BLAST ping within its hearing range. CAMO hides the robot completely, except that bumping
-///    into the fish gives it away at once. A fish that `hearsMovement` (the freighter's patrols) also hunts by ear: the
+///    is scattered by the robot's CHAFF (see Confused). CAMO hides the robot completely, except that bumping
+///    into the fish gives it away at once; against a fish that locks on, it is no use once that fish is hunting it. A fish that `hearsMovement` (the freighter's patrols) also hunts by ear: the
 ///    robot's jets carry far, a BOOST or a smashed wall further still (RobotNoise), while hovering slowly is nearly
 ///    silent; hearing the robot works like seeing it, so keeping quiet loses it.
 ///  - Investigate: at the suspicion level, or on hearing a ping, it swims to where it noticed something and looks
@@ -21,19 +23,26 @@ using static HudStyle;
 ///  - Chase: once aware, it chases the robot with red eyes, and lunges when close. A bite takes a chunk of energy and
 ///    knocks the robot away (an empty battery means SIGNAL LOST, through PowerFailure); then it swims past, turns and
 ///    comes again. Losing sight of the robot for a few seconds sends it to search where it was last seen, and a robot
-///    that leaves its territory (too far from its route) is let go. A fish given a `territory` box (the freighter's
+///    that leaves its territory (too far from its route) is let go, unless it locks on. A fish given a `territory` box (the freighter's
 ///    hold and engine room) never swims out of it, and ignores a robot outside it, so a robot that leaves the room
 ///    is let go at its edge.
 ///  - Search, then Return: it circles the last sighting for a while, then swims back to the nearest route point.
-/// A lurking fish (`lurk`, the angler fish) is an ambush predator instead: it holds still at its post, where it was
-/// placed, facing the way it was placed, and after a hunt swims back there; its territory is measured from the post.
+///  - Confused: caught close to a CHAFF burst, or by one while hunting the robot, it flinches away from the sparks,
+///    forgets the robot and drifts about aimlessly, its senses scrambled and its eyes flickering, until it recovers
+///    and returns to its route or post. It can't notice, chase or bite the robot meanwhile.
+/// A lurking fish given `beamNoticeSeconds` (the city's anglers) also notices the robot's LIGHT beam landing on it:
+/// while the beam is on it, with nothing in between, its suspicion builds whether or not it can see the robot, and it comes toward the
+/// light; keep the beam on it long enough and it attacks.
+/// A lurking fish is an ambush predator: it drifts slowly round its post, where it
+/// was placed (within `lurkWanderRadius`, pausing now and then), and after a hunt swims back there; its territory is
+/// measured from the post.
 /// The swimming look (tail swing and eye glow) is FishSwimMotion's; FishThreatHUD shows the robot when it is noticed
 /// or hunted. Fish are not saved: they start their routes again on load.
 /// </summary>
 [DisallowMultipleComponent]
 public class RoamingFish : MonoBehaviour
 {
-    public enum Mood { Patrol, Investigate, Chase, Lunge, Recover, Search, Return }
+    public enum Mood { Patrol, Investigate, Chase, Lunge, Recover, Search, Return, Confused }
 
     /// <summary>Every enabled fish, in any loaded scene.</summary>
     public static readonly List<RoamingFish> All = new List<RoamingFish>();
@@ -48,9 +57,13 @@ public class RoamingFish : MonoBehaviour
     public bool loop;
     [Tooltip("The route point it starts toward.")]
     [Min(0)] public int startPoint;
-    [Tooltip("An ambush predator: it holds still where it was placed, facing the way it was placed, rather than following "
-        + "a route, and swims back there after a hunt.")]
+    [Tooltip("An ambush predator: it drifts slowly round where it was placed rather than following a route, and swims "
+        + "back there after a hunt.")]
     public bool lurk;
+    [Tooltip("A lurker drifts slowly round its post, never further than this, in metres. Zero holds it still.")]
+    [Min(0f)] public float lurkWanderRadius = 20f;
+    [Tooltip("How fast a lurker drifts round its post, in metres per second.")]
+    [Min(0.1f)] public float lurkWanderSpeed = 1.7f;
     [Tooltip("Optional: the room it keeps to, a box (this object's unit cube: scale and turn it to fit; it needs no "
         + "collider). It never swims out of it, and pays no attention to a robot outside it: a chase ends at its edge, "
         + "and it swims back to its route.")]
@@ -90,7 +103,7 @@ public class RoamingFish : MonoBehaviour
     [SerializeField] private bool showSightCone = true;
     [Tooltip("Within this distance of its body it notices the robot at once, even camouflaged: a bump.")]
     [SerializeField, Min(0f)] private float contactRange = 2.2f;
-    [Tooltip("How far away it hears a SONAR BLAST ping. Zero makes it deaf.")]
+    [Tooltip("Not used now the robot's sonar is gone; kept so saved values load.")]
     [SerializeField, Min(0f)] private float hearingRange = 55f;
     [Tooltip("Also hunts by ear: hears the robot swimming (far while its jets run, barely while it hovers), boosting "
         + "and smashing walls, through walls too. Hearing it builds awareness like seeing it.")]
@@ -103,12 +116,18 @@ public class RoamingFish : MonoBehaviour
     [SerializeField, Min(0.05f)] private float closeNoticeSeconds = 0.3f;
     [SerializeField, Min(0.05f)] private float farNoticeSeconds = 1.8f;
     [SerializeField, Min(0f)] private float forgetPerSecond = 0.12f;
+    [Tooltip("A lurker only: seconds the robot's LIGHT beam must stay on it to go from unaware to attacking. "
+        + "Suspicion comes sooner, at the suspicion level. Zero ignores the beam (the default; the city's anglers use it).")]
+    [SerializeField, Min(0f)] private float beamNoticeSeconds;
+    [Tooltip("Once hunting, it is locked on: it sees the robot at any range, in any direction and through CAMO, so only "
+        + "breaking the line between them or CHAFF shakes it off. Off by default; the city's anglers use it.")]
+    public bool lockOnWhenHunting;
     [Tooltip("Seconds out of sight before a chase becomes a search.")]
     [SerializeField, Min(0.1f)] private float loseSightSeconds = 5f;
     [Tooltip("Seconds it looks around where it noticed something, and searches where it lost the robot.")]
     [SerializeField, Min(0f)] private float investigateSeconds = 4f;
     [SerializeField, Min(0f)] private float searchSeconds = 10f;
-    [Tooltip("It gives up on a robot this far from its route.")]
+    [Tooltip("It gives up on a robot this far from its route, unless it locks on when hunting (lockOnWhenHunting).")]
     [SerializeField, Min(5f)] private float leashDistance = 100f;
 
     [Header("Attack")]
@@ -141,6 +160,7 @@ public class RoamingFish : MonoBehaviour
     private Vector3 lastKnown;
     private float lastSeenTime = -100f;
     private bool seeing;
+    private bool litByBeam;
     private float stateTime;
     private float arrivedAt = -1f;
     private float senseClock;
@@ -148,7 +168,12 @@ public class RoamingFish : MonoBehaviour
     private Vector3 avoidDirection;
     private float avoidUntil;
     private bool keptIn;
+    private Vector3 wanderGoal;
+    private bool hasWanderGoal;
+    private float wanderPickAt;
+    private float wanderPauseUntil;
     private FishSwimMotion motion;
+    private float confusedUntil, fleeUntil, nextStagger;
 
     private UnderwaterSwimController player;
     private Rigidbody playerBody;
@@ -165,6 +190,12 @@ public class RoamingFish : MonoBehaviour
     public bool IsHunting => State == Mood.Chase || State == Mood.Lunge || State == Mood.Recover;
     /// <summary>True while it is looking into something: what it glimpsed, a ping it heard, or where it lost the robot.</summary>
     public bool IsSuspicious => State == Mood.Investigate || State == Mood.Search;
+    /// <summary>True while it is scattered and confused by the robot's CHAFF.</summary>
+    public bool IsConfused => State == Mood.Confused;
+    /// <summary>When the last CHAFF burst scattered it.</summary>
+    public float ConfusedAt { get; private set; } = -100f;
+    /// <summary>Whether the robot's LIGHT beam was on it at its last look (lurkers only).</summary>
+    public bool LitByBeam => litByBeam;
     /// <summary>Whether it could see the robot at its last look.</summary>
     public bool SeesRobot => seeing;
     public float SuspicionLevel => suspicion;
@@ -174,6 +205,11 @@ public class RoamingFish : MonoBehaviour
     public float FieldOfView => fieldOfView;
     public float HearingRange => hearingRange;
     public Vector3 Head => transform.position + transform.forward * (bodyLength * 0.45f);
+    /// <summary>
+    /// Where it looks from: between its eyes, which on the Arapaima sit low on the head, below the line through its
+    /// middle (its tall fins lift that); the head point for a fish without eyes. Its sight and its cone start here.
+    /// </summary>
+    public Vector3 Eyes => motion != null && motion.HasEyes ? motion.EyesCentre : Head;
     public Vector3 Velocity => heading * speed;
     public int Bites { get; private set; }
 
@@ -206,14 +242,14 @@ public class RoamingFish : MonoBehaviour
     private void OnEnable()
     {
         All.Add(this);
-        SonarBlast.Pinged += OnPing;
+        Chaff.Deployed += OnChaff;
         RobotNoise.Made += OnNoise;
     }
 
     private void OnDisable()
     {
         All.Remove(this);
-        SonarBlast.Pinged -= OnPing;
+        Chaff.Deployed -= OnChaff;
         RobotNoise.Made -= OnNoise;
     }
 
@@ -262,6 +298,14 @@ public class RoamingFish : MonoBehaviour
 
     private void Sense(float dt)
     {
+        // Scrambled by the chaff: it senses nothing at all.
+        if (State == Mood.Confused)
+        {
+            seeing = false;
+            litByBeam = false;
+            Awareness = 0f;
+            return;
+        }
         seeing = Look(out float distance, out bool bumped);
         // Hearing the robot counts as sensing it: it can follow by ear what it can't see.
         if (!seeing && Hear(out float heardAt))
@@ -269,8 +313,11 @@ public class RoamingFish : MonoBehaviour
             seeing = true;
             distance = heardAt;
         }
+        litByBeam = !seeing && !bumped && InBeam();
         if (bumped)
             Awareness = 1f;
+        else if (litByBeam)
+            Awareness += dt / beamNoticeSeconds;
         else if (seeing)
         {
             float notice = Mathf.Lerp(closeNoticeSeconds, farNoticeSeconds, Mathf.InverseLerp(closeRange, SightRange, distance));
@@ -279,11 +326,32 @@ public class RoamingFish : MonoBehaviour
         else if (!IsHunting)
             Awareness -= forgetPerSecond * dt;
         Awareness = Mathf.Clamp01(Awareness);
-        if (seeing)
+        if (seeing || litByBeam)
         {
+            // Lit up, it knows where the light comes from.
             lastKnown = PlayerCentre;
             lastSeenTime = Time.time;
         }
+    }
+
+    /// <summary>A lurker lit by the robot's LIGHT beam: in its cone and reach, with a clear line from the lamp.</summary>
+    private bool InBeam()
+    {
+        if (!lurk || beamNoticeSeconds <= 0f || flashlight == null || !flashlight.IsOn || flashlight.Beam == null || !RobotInReach) return false;
+        Light lamp = flashlight.Beam;
+        Vector3 from = lamp.transform.position;
+        foreach (Vector3 point in new[] { Head, transform.position })
+        {
+            Vector3 to = point - from;
+            float distance = to.magnitude;
+            if (distance > lamp.range || distance < 0.01f) continue;
+            if (Vector3.Angle(lamp.transform.forward, to) > lamp.spotAngle * 0.5f) continue;
+            bool clear = true;
+            foreach (RaycastHit hit in Physics.RaycastAll(from, to, distance, ~0, QueryTriggerInteraction.Ignore))
+                if (!IsPlayer(hit.collider) && !hit.collider.transform.IsChildOf(transform)) { clear = false; break; }
+            if (clear) return true;
+        }
+        return false;
     }
 
     /// <summary>Whether it can see the robot now, how far away, and whether the robot has bumped into it.</summary>
@@ -292,13 +360,16 @@ public class RoamingFish : MonoBehaviour
         distance = float.PositiveInfinity;
         bumped = false;
         if (!RobotInReach) return false;
-        Vector3 target = PlayerCentre, eye = Head;
+        Vector3 target = PlayerCentre, eye = Eyes;
         distance = Vector3.Distance(eye, target);
         if (DistanceToBody(target) <= contactRange)
         {
             bumped = true;
             return true;
         }
+        // Once it is hunting the robot it is locked on: range, its field of view and camouflage no longer matter, and
+        // only something solid between them (or CHAFF) breaks it off.
+        if (lockOnWhenHunting && IsHunting) return ClearLine(eye, target);
         if (camouflage != null && camouflage.IsHidden) return false;
         if (distance > SightRange) return false;
         if (distance > closeRange && Vector3.Angle(transform.forward, target - eye) > fieldOfView * 0.5f) return false;
@@ -327,7 +398,7 @@ public class RoamingFish : MonoBehaviour
 
     private void OnNoise(Vector3 at, float radius)
     {
-        if (!hearsMovement || !RobotInReach || !InTerritory(at)) return;
+        if (!hearsMovement || !RobotInReach || !InTerritory(at) || State == Mood.Confused) return;
         float distance = Vector3.Distance(transform.position, at);
         if (distance > radius * noiseHearing) return;
         lastKnown = at;
@@ -370,20 +441,22 @@ public class RoamingFish : MonoBehaviour
 
     private static bool IsPlayer(Collider collider) => collider.GetComponentInParent<UnderwaterSwimController>() != null;
 
-    private void OnPing(SonarPing ping)
+    private void OnChaff(ChaffBurst burst)
     {
-        if (ping.Reaches(transform.position)) StartCoroutine(ShowOnSonar(ping.DelayTo(transform.position)));
-        if (IsHunting || hearingRange <= 0f || Vector3.Distance(ping.Origin, transform.position) > hearingRange || !RobotInReach) return;
-        Awareness = Mathf.Max(Awareness, Mathf.Min(0.95f, suspicion + 0.15f));
-        Enter(Mood.Investigate);
-        goal = ping.Origin;
-    }
-
-    // The ping comes back off the fish too, so the robot sees where they are for a moment.
-    private IEnumerator ShowOnSonar(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        WorldMarkerLayer.Mark(transform, Vector3.up * 1.2f, Red, 4f, "FISH");
+        if (!burst.Catches(transform.position, IsHunting) && !burst.Catches(Head, IsHunting)) return;
+        Awareness = 0f;
+        seeing = false;
+        ConfusedAt = Time.time;
+        confusedUntil = Time.time + burst.ConfuseSeconds;
+        fleeUntil = Time.time + Mathf.Min(1.8f, burst.ConfuseSeconds * 0.35f);
+        Enter(Mood.Confused);
+        // Flinch away from the sparks: straight out from the burst, and a little up.
+        Vector3 away = transform.position - burst.Origin;
+        away = away.sqrMagnitude < 0.01f ? -heading : away.normalized;
+        goal = KeepInside(transform.position + away * 14f + Vector3.up * 2f);
+        heading = Vector3.Slerp(heading, away, 0.5f).normalized;
+        // Sparks cling to it for a moment, so the robot sees where it went.
+        WorldMarkerLayer.Mark(transform, Vector3.up * 1.2f, Red, burst.ConfuseSeconds, "FISH");
     }
 
     // ---------- Decisions ----------
@@ -404,7 +477,7 @@ public class RoamingFish : MonoBehaviour
             case Mood.Investigate:
                 if (Awareness >= 1f)
                     Enter(Mood.Chase);
-                else if (seeing && Awareness >= suspicion)
+                else if ((seeing || litByBeam) && Awareness >= suspicion)
                 {
                     if (State != Mood.Investigate) Enter(Mood.Investigate);
                     goal = lastKnown;
@@ -420,7 +493,7 @@ public class RoamingFish : MonoBehaviour
             case Mood.Chase:
                 if (Time.time - lastSeenTime > loseSightSeconds)
                     Enter(Mood.Search);
-                else if (DistanceFromRoute(PlayerCentre) > leashDistance)
+                else if (!lockOnWhenHunting && DistanceFromRoute(PlayerCentre) > leashDistance)
                     GiveUp();
                 else if (seeing && BiteReady && Vector3.Distance(Head, PlayerCentre) <= lungeRange)
                     Enter(Mood.Lunge);
@@ -434,6 +507,13 @@ public class RoamingFish : MonoBehaviour
             case Mood.Recover:
                 if (stateTime > recoverSeconds)
                     Enter(Time.time - lastSeenTime <= loseSightSeconds ? Mood.Chase : Mood.Search);
+                break;
+            case Mood.Confused:
+                if (Time.time > confusedUntil)
+                {
+                    Awareness = 0f;
+                    Enter(Mood.Return);
+                }
                 break;
         }
     }
@@ -526,7 +606,7 @@ public class RoamingFish : MonoBehaviour
             desired = Avoid(desired.normalized, wantSpeed, upTo);
         }
 
-        float turnRate = State == Mood.Lunge ? chaseTurnRate * 1.6f : hunting ? chaseTurnRate : patrolTurnRate;
+        float turnRate = State == Mood.Lunge ? chaseTurnRate * 1.6f : hunting || State == Mood.Confused ? chaseTurnRate : patrolTurnRate;
         Vector3 previous = heading;
         heading = Vector3.RotateTowards(heading, desired, turnRate * Mathf.Deg2Rad * dt, 0f);
         // Fish don't swim straight up or down.
@@ -577,6 +657,21 @@ public class RoamingFish : MonoBehaviour
                 }
                 wantSpeed = arrivedAt >= 0f ? patrolSpeed : investigateSpeed;
                 return goal;
+            case Mood.Confused:
+                if (Time.time < fleeUntil)
+                {
+                    wantSpeed = investigateSpeed;
+                    return goal;
+                }
+                // Staggering about: a new direction every second or so, slowly.
+                if (Time.time >= nextStagger || Vector3.Distance(position, goal) < 2f)
+                {
+                    nextStagger = Time.time + UnityEngine.Random.Range(0.6f, 1.4f);
+                    Vector2 around = UnityEngine.Random.insideUnitCircle * 6f;
+                    goal = KeepInside(position + new Vector3(around.x, UnityEngine.Random.Range(-1.5f, 1.5f), around.y));
+                }
+                wantSpeed = patrolSpeed * 0.55f;
+                return goal;
             case Mood.Return:
             default:
                 if (lurk) return Post(out wantSpeed);
@@ -585,17 +680,58 @@ public class RoamingFish : MonoBehaviour
         }
     }
 
-    /// <summary>A lurker's goal: back to its post, then still there, turning to face the way it was placed.</summary>
+    /// <summary>
+    /// A lurker's goal: back to its post after a hunt, then drifting slowly round it, from one open spot to the next
+    /// with a short pause at each. With no wander radius it holds still there, facing the way it was placed.
+    /// </summary>
     private Vector3 Post(out float wantSpeed)
     {
-        if (Vector3.Distance(transform.position, home) > 1.5f)
+        float settleRange = Mathf.Max(1.5f, lurkWanderRadius);
+        if (State == Mood.Return && Vector3.Distance(transform.position, home) > settleRange)
         {
             wantSpeed = patrolSpeed;
             return home;
         }
-        if (State == Mood.Return) State = Mood.Patrol;
-        wantSpeed = 0f;
-        return transform.position + homeForward * 4f;
+        if (State == Mood.Return)
+        {
+            State = Mood.Patrol;
+            hasWanderGoal = false;
+        }
+        if (lurkWanderRadius <= 0f)
+        {
+            wantSpeed = 0f;
+            return transform.position + homeForward * 4f;
+        }
+        bool arrived = Vector3.Distance(transform.position, wanderGoal) < 1.5f;
+        if (arrived && wanderPauseUntil <= 0f) wanderPauseUntil = Time.time + UnityEngine.Random.Range(0.5f, 2f);
+        // A new spot once it has rested at this one, or if it can't get there.
+        if (!hasWanderGoal || (arrived && Time.time > wanderPauseUntil) || Time.time - wanderPickAt > 20f)
+        {
+            wanderGoal = PickWanderSpot();
+            hasWanderGoal = true;
+            wanderPickAt = Time.time;
+            wanderPauseUntil = 0f;
+            arrived = false;
+        }
+        // Resting: hang there, barely moving, still facing the way it came.
+        wantSpeed = arrived ? 0.15f : lurkWanderSpeed;
+        return arrived ? transform.position + heading * 4f : wanderGoal;
+    }
+
+    /// <summary>A spot in open water near its post that it can swim to in a straight line from the post.</summary>
+    private Vector3 PickWanderSpot()
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            Vector2 around = UnityEngine.Random.insideUnitCircle * lurkWanderRadius;
+            Vector3 spot = KeepInside(home + new Vector3(around.x, UnityEngine.Random.Range(-3f, 3f), around.y));
+            Vector3 toSpot = spot - home;
+            float distance = toSpot.magnitude;
+            if (distance < 2f) continue;
+            if (!Physics.SphereCast(home, bodyRadius * 1.3f, toSpot / distance, out _, distance + bodyLength * 0.5f, ~0, QueryTriggerInteraction.Ignore))
+                return spot;
+        }
+        return home;
     }
 
     /// <summary>Where a lurker keeps watch: where it was placed.</summary>
@@ -774,6 +910,12 @@ public class RoamingFish : MonoBehaviour
 
     private Color EyeColour(out float glow)
     {
+        if (State == Mood.Confused)
+        {
+            // Flickering, like a shorted-out light.
+            glow = UnityEngine.Random.value < 0.3f ? 0.1f : UnityEngine.Random.Range(0.6f, 1.8f);
+            return Ice;
+        }
         if (IsHunting) { glow = 2.2f; return Red; }
         if (IsSuspicious) { glow = 1.3f; return Amber; }
         glow = 0.6f;

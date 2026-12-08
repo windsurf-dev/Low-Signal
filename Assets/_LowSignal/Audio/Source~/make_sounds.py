@@ -395,6 +395,70 @@ def creature_sounds(out):
     moan = mix(lowpass(moan, 900), gain(bandpass(moan, 420, 2.0), 0.5))
     write(out, "whale_call", reverb(mul(moan, env_adsr(n, 0.6, 0.4, 0.85, 1.6)), 1.6, 0.45, 3.0), 0.7)
 
+def chaff_sounds(out):
+    # CHAFF landing on fish: not a reward chime but a signal being scrambled. Two detuned saws a semitone apart fall
+    # away together through a closing filter, over a dull thump and a fizz of static that thins out, leaving a low
+    # tritone grumble to sink into the reverb.
+    n = 1.6
+    fall = lowpass(mix(osc(glide(220, 46, 1.1), n, "saw"), osc(glide(233, 49, 1.15), n, "saw"),
+                       gain(osc(glide(110, 30, 1.2), n, "saw"), 0.6)), glide(2600, 220, 1.0))
+    fall = mul(fall, env_adsr(n, 0.01, 0.35, 0.55, 1.0))
+    thump = mul(osc(glide(80, 38, 0.3), 0.45), env_hit(0.45, 0.003, 0.12))
+    fizz = mul(bandpass(crackle(n, 0.08, seed=61), 2600, 0.8), env_hit(n, 0.002, 0.28))
+    grumble = mul(mix(osc(41.2, n, "saw"), gain(osc(58.3, n, "saw"), 0.7)), env_adsr(n, 0.15, 0.3, 0.6, 1.0))
+    grumble = lowpass(grumble, 260)
+    tone = mix(gain(fall, 0.8), thump, gain(fizz, 0.45), gain(grumble, 0.55))
+    write(out, "chaff_scatter", reverb(tone, 1.2, 0.35, 1.2), 0.7)
+
+
+def shock_sounds(out):
+    # A jelly's sting: a hurt, not a reward. A sharp snap, then a ragged, overdriven mains buzz stuttering on and off
+    # and sagging in pitch as the charge drains, through a fizz of arcing, cut off dead with only a short tail.
+    n = 0.75
+    rnd = random.Random(62)
+    snap = mul(highpass(noise(0.05, seed=621), 1800), env_hit(0.05, 0.0005, 0.012))
+    buzz = mix(osc(glide(118, 62, 0.7), n, "square"), gain(osc(glide(177, 93, 0.7), n, "saw"), 0.6), gain(osc(glide(59, 31, 0.7), n, "square"), 0.5))
+    # Stutter: the arc catching and dropping out, faster at first.
+    gate, on, left = [], 1.0, 0
+    for i in range(count(n)):
+        if left <= 0:
+            on = 1.0 if rnd.random() < 0.72 else 0.15
+            left = int(SR * rnd.uniform(0.008, 0.03 + 0.05 * i / count(n)))
+        left -= 1
+        gate.append(on)
+    gate = lowpass(gate, 400)
+    buzz = mul(mul(buzz, gate), env_adsr(n, 0.002, 0.1, 0.75, 0.25))
+    buzz = [math.tanh(3.2 * s) for s in lowpass(buzz, 3200)]
+    arcs = mul(bandpass(crackle(n, 0.12, seed=622), 4200, 0.7), env_adsr(n, 0.001, 0.15, 0.5, 0.3))
+    tone = mix(gain(snap, 0.9), gain(buzz, 0.55), gain(arcs, 0.5))
+    write(out, "electric_shock", reverb(tone, 0.5, 0.15, 0.4), 0.85)
+
+
+def grouper_sounds(out):
+    # The goliath grouper's roar: groupers boom with their swim bladder, so a huge, low, throbbing boom with a ragged,
+    # gargling throat over it, swelling and sagging away, heard through a lot of water.
+    n = 3.4
+    rnd = random.Random(71)
+    flutter = [0.6 + 0.4 * math.sin(TAU * (11 + 4 * math.sin(TAU * 0.7 * i / SR)) * i / SR) for i in range(count(n))]
+    boom = mix(osc(glide(52, 34, n), n, "saw"), gain(osc(glide(78, 47, n), n, "saw"), 0.6), gain(osc(glide(26, 19, n), n), 1.2))
+    boom = mul(lowpass(boom, 240), flutter)
+    throat = mul(bandpass(noise(n, "brown", seed=72), glide(420, 180, n), 1.4), flutter)
+    gargle = mul(bandpass(crackle(n, 0.05, seed=73), 650, 0.8), env_adsr(n, 0.3, 0.5, 0.6, 1.4))
+    roar = mix(boom, gain(throat, 0.8), gain(gargle, 0.35))
+    roar = [math.tanh(2.4 * s) for s in mul(roar, env_adsr(n, 0.35, 0.6, 0.75, 1.6))]
+    write(out, "grouper_roar", reverb(lowpass(roar, 1400), 1.6, 0.4, 2.5), 0.9)
+
+    # The chase pulse: a heartbeat-like double thump under everything while it's after the robot, looped. Its pitch is
+    # raised as it closes in, which also quickens it.
+    n = 1.2
+    def thump(at, level):
+        t = count(0.35)
+        body = mul(osc(glide(62, 38, 0.35), 0.35), env_hit(0.35, 0.004, 0.09))
+        return pad([0.0] * int(at * SR) + gain(body, level), n)
+    beat = mix(thump(0.0, 1.0), thump(0.24, 0.7))
+    under = gain(mul(lowpass(noise(n, "brown", seed=74), 120), [0.5 + 0.5 * math.sin(TAU * i / count(n)) for i in range(count(n))]), 0.25)
+    write(out, "chase_pulse", lowpass(mix(beat, under), 500), 0.8, loop=True)
+
 
 def scatter_bubbles(seconds, how_many, seed, low=300, high=1500, level=(0.03, 0.12)):
     """Bubbles breaking free: thick at the start and thinning out."""
@@ -611,7 +675,7 @@ def main():
     parser.add_argument("--recorded", help="folder holding the downloaded CC0 files (zips extracted)")
     args = parser.parse_args()
     print("Synthesized ->", SYNTH_DIR)
-    for make in (ui_sounds, ability_sounds, story_sounds, robot_sounds, creature_sounds, crash_sounds, objective_sounds, machinery_sounds,
+    for make in (ui_sounds, ability_sounds, story_sounds, robot_sounds, creature_sounds, chaff_sounds, shock_sounds, grouper_sounds, crash_sounds, objective_sounds, machinery_sounds,
                  ambience_beds):
         make(SYNTH_DIR)
     if args.recorded:

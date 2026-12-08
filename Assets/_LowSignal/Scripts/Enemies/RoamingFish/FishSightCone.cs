@@ -5,7 +5,8 @@ using UnityEngine;
 /// its sight (longer while the robot's LIGHT is on), so the player can tell when they're in view without waiting to
 /// be noticed. It is calm blue-grey while the fish is unaware, warms to amber as it grows suspicious or investigates,
 /// and turns red while it hunts. RoamingFish adds it (except to lurking anglers, which must stay hidden); the cone is a
-/// separate object that follows the fish's head, drawn with the "Low Signal/Sight Cone" shader.
+/// separate object that starts between the fish's eyes (RoamingFish.Eyes) and follows them, drawn with the
+/// "Low Signal/Sight Cone" shader.
 /// </summary>
 [RequireComponent(typeof(RoamingFish))]
 public class FishSightCone : MonoBehaviour
@@ -22,6 +23,8 @@ public class FishSightCone : MonoBehaviour
     [SerializeField] private Color hunting = new Color(1f, 0.16f, 0.12f);
     [Tooltip("Overall brightness of the cone.")]
     [SerializeField, Min(0f)] private float brightness = 0.35f;
+    [Tooltip("Share of that brightness left while the robot is in a dark space (the freighter's engine room), so the cones don't light it up.")]
+    [SerializeField, Range(0f, 1f)] private float inDarkSpace = 0.15f;
 
     private RoamingFish fish;
     private Transform cone;
@@ -70,14 +73,16 @@ public class FishSightCone : MonoBehaviour
         float length = fish.CurrentSightRange;
         float halfAngle = Mathf.Clamp(fish.FieldOfView * 0.5f, 5f, 80f);
         float width = length * Mathf.Tan(halfAngle * Mathf.Deg2Rad);
-        cone.SetPositionAndRotation(fish.Head, transform.rotation);
+        // From between its eyes, pointing the way it swims (without its lean into turns, which would tip the cone).
+        Quaternion facing = Quaternion.LookRotation(transform.forward, Vector3.up);
+        cone.SetPositionAndRotation(fish.Eyes, facing);
         cone.localScale = new Vector3(width, width, length);
 
         Color target = fish.IsHunting ? hunting
             : fish.IsSuspicious ? suspicious
             : Color.Lerp(calm, suspicious, Mathf.Clamp01(fish.Awareness / Mathf.Max(0.01f, fish.SuspicionLevel)));
         shown = Color.Lerp(shown, target, 1f - Mathf.Exp(-6f * Time.deltaTime));
-        block.SetColor(ColorId, shown * brightness);
+        block.SetColor(ColorId, shown * (brightness * Mathf.Lerp(1f, inDarkSpace, BlackoutZone.Darkness)));
         coneRenderer.SetPropertyBlock(block);
     }
 

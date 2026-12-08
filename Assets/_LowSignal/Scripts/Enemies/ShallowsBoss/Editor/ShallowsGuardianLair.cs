@@ -590,7 +590,7 @@ public static class ShallowsGuardianLair
             Shot(root, 1, 4.5f, fish - into * 30 + side * 10 + Vector3.up * 5, mouth, fish - into * 20 + side * 5 + Vector3.up * 2.5f, mouth,
                 "Something vast stirs in the mouth of the cave."),
             Shot(root, 2, 4.5f, Flat(fish - into * 11 + side * 5, sand + 1.1f), hoard, Flat(fish - into * 8.5f + side * 3, sand + 1.5f), hoard,
-                "An ancient arapaima, coiled over a hoard of gold. It lets nothing past."),
+                "An ancient goliath grouper, hunched over its hoard of gold. It lets nothing past."),
             Shot(root, 3, 5f, offering + away * 7 + Vector3.up * 3.5f, offering, offering + away * 10 + Vector3.up * 6, between,
                 "It covets treasure. Bring four pieces to the stone circle."),
         };

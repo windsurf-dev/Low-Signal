@@ -48,6 +48,7 @@ public class GuardianIntroCutscene : MonoBehaviour
     RectTransform topBar, bottomBar;
     CanvasGroup captionGroup;
     Text captionTitle, captionText;
+    RectTransform captionPanel;
     bool skip;
 
     void Start()
@@ -91,7 +92,7 @@ public class GuardianIntroCutscene : MonoBehaviour
             Shot shot = shots[i];
             if (shot.from == null || shot.to == null) continue;
             Frame(shot, 0);
-            captionText.text = shot.caption;
+            SetCaption(shot.caption);
             yield return Fade(1, 0);
             for (float t = 0; t < shot.seconds && !skip; t += Time.deltaTime)
             {
@@ -107,7 +108,7 @@ public class GuardianIntroCutscene : MonoBehaviour
         if (!skip && !string.IsNullOrEmpty(closingTip))
         {
             captionTitle.text = "TIP";
-            captionText.text = closingTip;
+            SetCaption(closingTip);
             for (float t = 0; t < tipSeconds && !skip; t += Time.deltaTime)
             {
                 captionGroup.alpha = Mathf.Clamp01(Mathf.Min(t, tipSeconds - t) / 0.4f);
@@ -196,6 +197,7 @@ public class GuardianIntroCutscene : MonoBehaviour
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0);
         panel.anchoredPosition = new Vector2(0, 112);
         panel.sizeDelta = new Vector2(760, 84);
+        captionPanel = panel;
         captionGroup = panel.gameObject.AddComponent<CanvasGroup>();
         captionGroup.alpha = 0;
         HudStyle.BuildAngularPanel(panel, 16, out Image glow, out Image outline);
@@ -206,6 +208,7 @@ public class GuardianIntroCutscene : MonoBehaviour
         RectTransform captionRect = HudStyle.Place(HudStyle.CreateRect("Text", panel), 20, 38, 720, 36);
         captionText = HudStyle.AddText(captionRect, body, 19, "", HudStyle.Ice, TextAnchor.MiddleCenter);
         captionText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        captionText.verticalOverflow = VerticalWrapMode.Overflow;
         RectTransform skipRect = HudStyle.CreateRect("Skip", bottomBar);
         skipRect.anchorMin = skipRect.anchorMax = skipRect.pivot = new Vector2(1, 0.5f);
         skipRect.anchoredPosition = new Vector2(-32, 0);
@@ -213,6 +216,15 @@ public class GuardianIntroCutscene : MonoBehaviour
         HudStyle.AddText(skipRect, body, 15, "ENTER  SKIP", HudStyle.Dim, TextAnchor.MiddleRight);
         fade = HudStyle.AddImage(HudStyle.Stretch(HudStyle.CreateRect("Fade", overlay.transform)), null);
         fade.color = new Color(0, 0, 0, 0);
+    }
+
+    // Sets the caption, growing the panel (upward) so a long one wraps onto more lines inside it rather than spilling out.
+    void SetCaption(string caption)
+    {
+        captionText.text = caption;
+        float height = Mathf.Max(36, Mathf.Ceil(HudStyle.PreferredHeight(captionText, caption)) + 4);
+        captionText.rectTransform.sizeDelta = new Vector2(720, height);
+        captionPanel.sizeDelta = new Vector2(760, Mathf.Max(84, 38 + height + 10));
     }
 
     RectTransform Bar(string name, Vector2 anchor)

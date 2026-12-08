@@ -31,6 +31,7 @@ public class Transmission
 public class MissionBriefing : MonoBehaviour
 {
     private const float Width = 560f;
+    private const float PanelHeight = 96f, SubtitleTop = 52f, SubtitleHeight = 34f;
     private const float VoiceDelay = 0.5f;
     private const int Bars = 9;
     private const float CharactersPerSecond = 40f;
@@ -46,11 +47,11 @@ public class MissionBriefing : MonoBehaviour
             "Scout vessel lost. Surface uplink: no carrier.",
             "Mission parameters unchanged.",
             "Your objective is to find the artifact, far below.",
-            "The signal weakens the deeper you go. Do not turn back.",
+            "Hydroelectric generators installed. Watch your energy. If it runs out, so do you.",
             "Humanity has faith in you.",
         },
-        starts = new[] { 0.35f, 2.49f, 7.75f, 10.16f, 14.09f, 18.61f },
-        length = 20.74f,
+        starts = new[] { 0.35f, 2.49f, 7.75f, 10.16f, 14.09f, 22.06f },
+        length = 24.19f,
     };
 
     private static MissionBriefing current;
@@ -60,6 +61,8 @@ public class MissionBriefing : MonoBehaviour
     private Action finished;
     private CanvasGroup group;
     private Text subtitle;
+    private RectTransform panel;
+    private int sizedFor = -1;
     private RectTransform[] bars;
     private Image[] barImages;
     private AudioSource voice;
@@ -164,8 +167,18 @@ public class MissionBriefing : MonoBehaviour
             return;
         }
         string line = lines[index];
+        if (index != sizedFor) Fit(line, index);
         int typed = Mathf.Clamp(Mathf.CeilToInt((clock - starts[index]) * CharactersPerSecond), 0, line.Length);
         subtitle.text = line.Substring(0, typed);
+    }
+
+    /// <summary>Grows the panel (upward) to fit the whole line, before it types out, so long lines never spill out of it.</summary>
+    private void Fit(string line, int index)
+    {
+        sizedFor = index;
+        float height = Mathf.Max(SubtitleHeight, Mathf.Ceil(PreferredHeight(subtitle, line)) + 2f);
+        subtitle.rectTransform.sizeDelta = new Vector2(subtitle.rectTransform.sizeDelta.x, height);
+        panel.sizeDelta = new Vector2(Width, Mathf.Max(PanelHeight, SubtitleTop + height + 14f));
     }
 
     private void ShowLevels(bool speaking)
@@ -194,10 +207,10 @@ public class MissionBriefing : MonoBehaviour
         GameObject canvas = CreateCanvas("Mission Briefing Canvas", new Vector2(1280f, 720f), 24);
         canvas.transform.SetParent(transform, false);
         Font heading = LoadFont("Michroma-Regular", this), body = LoadFont("TitilliumWeb-SemiBold", this);
-        RectTransform panel = CreateRect("Transmission", canvas.transform);
+        panel = CreateRect("Transmission", canvas.transform);
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0f, 0f);
         panel.anchoredPosition = new Vector2(32f, 32f);
-        panel.sizeDelta = new Vector2(Width, 96f);
+        panel.sizeDelta = new Vector2(Width, PanelHeight);
         group = panel.gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0f;
         group.blocksRaycasts = false;
@@ -222,8 +235,9 @@ public class MissionBriefing : MonoBehaviour
         const float left = 104f;
         AddText(Place(CreateRect("Kicker", panel), left, 12f, Width - left - 16f, 14f), heading, 10, "// INCOMING TRANSMISSION", Dim, TextAnchor.MiddleLeft);
         AddText(Place(CreateRect("Speaker", panel), left, 28f, Width - left - 16f, 20f), heading, 14, transmission.speaker, Cyan, TextAnchor.MiddleLeft);
-        subtitle = AddText(Place(CreateRect("Subtitle", panel), left, 52f, Width - left - 16f, 34f), body, 16, "", Ice, TextAnchor.UpperLeft);
+        subtitle = AddText(Place(CreateRect("Subtitle", panel), left, SubtitleTop, Width - left - 16f, SubtitleHeight), body, 16, "", Ice, TextAnchor.UpperLeft);
         subtitle.horizontalOverflow = HorizontalWrapMode.Wrap;
+        subtitle.verticalOverflow = VerticalWrapMode.Overflow;
     }
 
     private void OnDestroy()

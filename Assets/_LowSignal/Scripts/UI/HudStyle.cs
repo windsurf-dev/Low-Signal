@@ -89,6 +89,17 @@ public static class HudStyle
         return rect;
     }
 
+    /// <summary>
+    /// How tall a text needs to be to show the content wrapped to its current width, in canvas units; for growing a
+    /// panel to fit a line of dialogue so it never spills out of the bottom.
+    /// </summary>
+    public static float PreferredHeight(Text text, string content)
+    {
+        if (string.IsNullOrEmpty(content)) return 0f;
+        TextGenerationSettings settings = text.GetGenerationSettings(new Vector2(text.rectTransform.rect.width, 0f));
+        return text.cachedTextGeneratorForLayout.GetPreferredHeight(content, settings) / Mathf.Max(0.0001f, text.pixelsPerUnit);
+    }
+
     /// <summary>Like Place, but pivoted on the centre so the rect turns in place.</summary>
     public static RectTransform PlaceCentred(RectTransform rect, float x, float y, float width, float height)
     {

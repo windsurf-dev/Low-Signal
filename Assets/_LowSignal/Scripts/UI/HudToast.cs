@@ -4,7 +4,7 @@ using static HudStyle;
 
 /// <summary>
 /// A short message under the crosshair, in the HUD's angular style: a small label, a title and a line of detail, such
-/// as BLUEPRINT ACQUIRED or NEW ABILITY. Call HudToast.Show from anywhere; a newer toast replaces the one showing.
+/// as DATA ENTRY ACQUIRED or NEW ABILITY. Call HudToast.Show from anywhere; a newer toast replaces the one showing.
 /// It builds its own canvas in the active scene on first use, and hides while the game is paused or a cutscene plays.
 /// </summary>
 public class HudToast : MonoBehaviour

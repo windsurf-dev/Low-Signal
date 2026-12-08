@@ -53231,17 +53231,17 @@ MonoBehaviour:
     speaker: INTERNAL SYSTEM
     lines:
     - Wreck detected. Scanning.
-    - The Artifact's signal is coming from the captain's deck.
+    - A data entry is signalling from the captain's deck.
     - The deck is sealed behind a door with a coded lock.
     - The code is split in two, somewhere aboard. Start with the cargo hold.
     - The hull is cracked in places. BOOST can break through.
     starts:
     - 0.35
     - 3.45
-    - 7
-    - 10.25
-    - 16.12
-    length: 20.69
+    - 6.84
+    - 10.09
+    - 15.96
+    length: 20.53
 --- !u!1 &445910403
 GameObject:
   m_ObjectHideFlags: 0
@@ -104992,6 +104992,18 @@ PrefabInstance:
       value: 391.29315
       objectReference: {fileID: 0}
     - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
       propertyPath: m_LocalRotation.w
       value: -0.2840153
       objectReference: {fileID: 0}
@@ -105231,14 +105243,16 @@ MonoBehaviour:
     voice: 60
     speaker: INTERNAL SYSTEM
     lines:
-    - Artifact secured.
+    - Data entry secured.
+    - Additional data entries detected.
     - 'Sonar contact. Structures, close by: an underwater city.'
     - Head for it.
     starts:
     - 0.35
-    - 2.12
-    - 8.46
-    length: 9.61
+    - 2.24
+    - 4.7
+    - 11.03
+    length: 12.18
   heading: {fileID: 211863320}
   settleSeconds: 1
   swimSeconds: 2.5
@@ -105261,7 +105275,7 @@ MonoBehaviour:
   destinationScene: UnderwaterCity
   requiredFlag: quest-piece
   missingTitle: NOT YET
-  missingDetail: Recover the Artifact from the captain's deck first
+  missingDetail: Recover the data entry from the captain's deck first
 --- !u!65 &849682494
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -112999,8 +113013,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AbilityUnlockOnArrival
   ability: 5
-  hint: Hold TAB to equip. A burst of speed that smashes cracked plating
+  alsoUnlock: 04000000
+  hint: Hold TAB to equip. BOOST smashes cracked plating; CHAFF scatters fish that get too close
   noticeSeconds: 6
+  upgraded: 0
+  upgradeHint: 
 --- !u!1 &911286282
 GameObject:
   m_ObjectHideFlags: 0
@@ -118155,11 +118172,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 154961962176603704, guid: 7b326350bad0f414f877dee9e8ff0c07, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 154.57071
+      value: 172.57071
       objectReference: {fileID: 0}
     - target: {fileID: 154961962176603704, guid: 7b326350bad0f414f877dee9e8ff0c07, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 69.804924
+      value: 75.804924
       objectReference: {fileID: 0}
     - target: {fileID: 154961962176603704, guid: 7b326350bad0f414f877dee9e8ff0c07, type: 3}
       propertyPath: m_LocalPosition.z
@@ -118195,7 +118212,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027845481484824520, guid: 7b326350bad0f414f877dee9e8ff0c07, type: 3}
       propertyPath: radius
-      value: 42
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 4027845481484824520, guid: 7b326350bad0f414f877dee9e8ff0c07, type: 3}
       propertyPath: centre.x
@@ -118203,7 +118220,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027845481484824520, guid: 7b326350bad0f414f877dee9e8ff0c07, type: 3}
       propertyPath: centre.y
-      value: 68.26323
+      value: 74.26323
       objectReference: {fileID: 0}
     - target: {fileID: 4027845481484824520, guid: 7b326350bad0f414f877dee9e8ff0c07, type: 3}
       propertyPath: centre.z
@@ -139979,6 +139996,18 @@ PrefabInstance:
       value: 366.52414
       objectReference: {fileID: 0}
     - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.8141155
       objectReference: {fileID: 0}
@@ -148625,6 +148654,18 @@ PrefabInstance:
       value: 383.15335
       objectReference: {fileID: 0}
     - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687302688087279988, guid: a15a9bd189a70184192a2c76a3dd594b, type: 3}
       propertyPath: m_LocalRotation.w
       value: -0.7880108
       objectReference: {fileID: 0}
@@ -149124,7 +149165,7 @@ GameObject:
   - component: {fileID: 1213739773}
   - component: {fileID: 1213739774}
   m_Layer: 0
-  m_Name: Artifact
+  m_Name: Data entry
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -149162,7 +149203,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::QuestPiece
   reach: 4
   focusOffset: {x: 0, y: 1.75, z: 0}
-  itemName: ARTIFACT
+  itemName: DATA ENTRY
   detail: 'Recovered from the captain''s deck. Now get out: BOOST through the cracked
     bridge window'
   visual: {fileID: 1460104319}
@@ -239890,7 +239931,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BlackoutZone
   lightOut: 0
   zoneName: ENGINE ROOM
-  hint: Light offline. SCAN and SONAR still work
+  hint: Light offline. SCAN and CHAFF still work
   ambientInside: 0.15
   fadeSeconds: 1.2
 --- !u!65 &2001965041
@@ -262003,6 +262044,177 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2146396625}
   m_Mesh: {fileID: 4300000, guid: e4be3103977c8734d971ce1b3f6a9e02, type: 2}
+--- !u!1 &1967529823
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1634000581}
+  m_Layer: 0
+  m_Name: Wildlife (placed by hand)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1634000581
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1967529823}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: 
+  - {fileID: 1982149789}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1184204628
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1982149789}
+  - component: {fileID: 1102761207}
+  m_Layer: 0
+  m_Name: Moray eel in a pipe
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1982149789
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184204628}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 99, y: 3, z: 387}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1634000581}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1102761207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184204628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90ad37f3b0a247f09ddd1e0672429877, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MorayEel
+  paint: {fileID: 2100000, guid: 397c30ed75bd8f24fb4f9dd3ed87dd8f, type: 2}
+--- !u!1 &1526435155
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1789873690}
+  - component: {fileID: 1226248251}
+  m_Layer: 0
+  m_Name: Goliath grouper cave chase
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1789873690
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1526435155}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1021402712}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1226248251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1526435155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bc15ea04be8487dba9878cdf7f8fd57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrouperCaveChase
+  route: {fileID: 2068814468}
+  grouper: {fileID: 1689769200}
+--- !u!1 &1583014610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1021402712}
+  - component: {fileID: 1689769200}
+  m_Layer: 0
+  m_Name: Goliath grouper (hunting)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1021402712
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1583014610}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3, y: 58, z: -260}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1789873690}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1689769200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1583014610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8230e97bc7534cd7b13745bc58e995d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GoliathGrouper
+  paint: {fileID: 2100000, guid: 397c30ed75bd8f24fb4f9dd3ed87dd8f, type: 2}
+  gold: {fileID: 2100000, guid: b2fac862e74b02b48ad096149e86e5b0, type: 2}
+  length: 13
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -262018,3 +262230,5 @@ SceneRoots:
   - {fileID: 8850733}
   - {fileID: 222742344}
   - {fileID: 384051556}
+  - {fileID: 1634000581}
+  - {fileID: 1789873690}
